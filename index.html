@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mes menus</title>
-<meta name="claude:search" content="Appli de menus pour deux qui planifie les dîners du lundi au vendredi sur deux semaines, les restes devenant les gamelles du lendemain midi, avec les recettes, la liste de courses par semaine et les règles pour réchauffer. Menus anti-inflammatoires et petit budget, avec une phase du cycle estimée pour chaque jour. Interface sombre prune et corail, façon appli mobile.">
+<meta name="claude:search" content="Appli de menus pour deux qui planifie les dîners du lundi au vendredi sur deux semaines, les restes devenant les gamelles du lendemain midi. On peut changer un plat, ajouter ses recettes et ses articles de courses, et partager ses changements par un code, avec les recettes, la liste de courses par semaine et les règles pour réchauffer. Menus anti-inflammatoires et petit budget, avec une phase du cycle estimée pour chaque jour. Interface sombre prune et corail, façon appli mobile.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -91,6 +91,21 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
 .tabs button{flex:1;border:0;background:none;color:var(--mute);font-size:13px;display:grid;justify-items:center;gap:2px;padding:6px 0;min-height:52px}
 .tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7}
 .tabs button.on{color:var(--acc2)}
+.btns{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--card2);border-radius:999px;padding:10px 18px;min-height:44px;font-weight:500}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.pick{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 0;min-height:56px}
+.pick i{font-style:normal;color:var(--acc2);white-space:nowrap}
+.pick.on b{color:var(--acc2)}
+.f input:not([type]),.f textarea{font:inherit;font-size:16px;background:var(--card2);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;width:100%}
+.f textarea{resize:vertical;line-height:1.45}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.add{margin:4px 0 6px}
+.addrow{display:flex;gap:10px;margin-top:6px}
+.addrow input{flex:1;font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+.it label{flex:1;cursor:pointer}
+.it.ok label{text-decoration:line-through;color:var(--mute)}
+.del{border:0;background:none;color:var(--mute);font-size:22px;width:44px;height:44px;flex:none}
 .hid{display:none}
 .small{font-size:14px;color:var(--mute)}
 @media(prefers-reduced-motion:no-preference){.sheet.open .pan{animation:up .25s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
@@ -110,7 +125,7 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
   </section>
   <section id="v-recettes" class="hid">
     <div class="top"><h1>Recettes</h1></div>
-    <p class="sub">Les dîners du lundi au vendredi, jusqu'au 18 décembre. 25 minutes maximum. Touche une recette pour l'ouvrir.</p>
+    <p class="sub">Les dîners du lundi au vendredi, jusqu'au 18 décembre, et vos recettes à vous. Touche une recette pour l'ouvrir.</p>
     <div id="recettes"></div>
   </section>
   <section id="v-chauffe" class="hid">
@@ -125,7 +140,18 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
       <label class="sw"><input type="checkbox" id="cyc-on"> Adapter les menus à mon cycle</label>
       <div class="f"><label for="cyc-d">Premier jour des dernières règles</label><input type="date" id="cyc-d"></div>
       <div class="f"><label for="cyc-l">Durée du cycle (jours)</label><input type="number" id="cyc-l" min="21" max="40"></div>
-      <p class="small">Les phases sont estimées à partir de ces deux réglages, rien n'est envoyé ailleurs. Valeurs d'exemple au départ : remplace-les par celles de Clue.</p>
+      <p class="small">Les phases sont estimées à partir de ces deux réglages, rien n'est envoyé sur Internet. Valeurs d'exemple au départ : remplace-les par celles de Clue.</p>
+    </div>
+    <div class="card">
+      <h3>Partager avec l'autre téléphone</h3>
+      <p class="small">Vos recettes ajoutées, les plats changés, vos articles de courses et le cycle restent sur le téléphone où vous les avez faits. Pour avoir la même chose sur les deux : copie ton code, envoie-le par message, et l'autre le colle ici.</p>
+      <div class="btns"><button class="btn pri" data-act="copier">Copier mes changements</button></div>
+      <p class="small" id="part-msg" aria-live="polite"></p>
+      <div class="f"><label for="part-code" class="small">Ton code</label><textarea id="part-code" rows="2" readonly></textarea></div>
+      <div class="f"><label for="imp-code">Coller le code reçu</label><textarea id="imp-code" rows="3" placeholder="MENUS1:…"></textarea></div>
+      <div class="btns"><button class="btn" data-act="importer">Importer</button></div>
+      <p class="small" id="imp-msg" aria-live="polite"></p>
+      <p class="small">Importer remplace les changements de ce téléphone par ceux de l'autre. Les cases cochées des courses ne sont pas partagées.</p>
     </div>
     <div class="card">
       <h3>Les principes du plan</h3>
@@ -197,81 +223,163 @@ function phase(i){
   const [y,m,d]=c.d.split("-").map(Number);const j=((Math.round((dateOf(i)-new Date(y,m-1,d))/864e5))%c.l+c.l)%c.l+1;
   const ov=c.l-14;return PHASES[j<=5?"r":j<ov-1?"f":j<=ov+1?"o":"l"];
 }
-function note(id,m){
-  const r=REC[id];
-  if(m==="c")return r.p>2?`${r.t} min, ${r.a}. 4 portions : 2 assiettes ce soir, 2 gamelles pour demain midi, une chacun.`:`${r.t} min, ${r.a}. Juste 2 assiettes : pas de gamelle, demain c'est le week-end.`;
-  if(m==="r")return"Avant : "+r.h;
-  if(m==="b")return"Sorti du batch cooking. "+r.h;
-  return r.h;
+const recs=()=>st.get("recs",{});
+const RC=id=>REC[id]||recs()[id]||REC.fr;
+const plan=()=>st.get("plan",{});
+const dinner=i=>{const o=plan()[i];return o&&(REC[o]||recs()[o])?o:PLAN[i][1]};
+const lunch=i=>{if(i%5===0)return null;const p=dinner(i-1);return RC(p).p>2?p:null};
+function note(id,i){
+  const r=RC(id),fri=i%5===4;
+  if(r.p>2&&!fri)return`${r.t} min, ${r.a}. 4 portions : 2 assiettes ce soir, 2 gamelles pour demain midi, une chacun.`;
+  if(fri)return`${r.t} min, ${r.a}. Juste 2 assiettes : pas de gamelle, demain c'est le week-end.`;
+  return`${r.t} min, ${r.a}. ${r.p} portion${r.p>1?"s":""} : pas assez pour des gamelles demain.`;
 }
-function meal(lab,id,m){
-  const r=REC[id],ttl=m==="r"?r.n.split(",")[0]+" (les boîtes d'hier)":r.n;
-  return`<div class="card"><div class="lab">${lab}</div><h3>${esc(ttl)}</h3>${r.d&&r.d!=="Pour vous deux"?`<span class="tag">${esc(r.d)}</span>`:""}<div class="note">${ICON}<span>${esc(note(id,m))}</span></div>${r.i.length?`<button class="lnk" data-r="${id}">Voir la recette ›</button>`:""}</div>`;
+function meal(i){
+  const id=dinner(i),r=RC(id),mod=plan()[i]!=null&&plan()[i]===id;
+  return`<div class="card"><div class="lab">Ce soir${mod?" · plat changé":""}</div><h3>${esc(r.n)}</h3>${r.d&&r.d!=="Pour vous deux"?`<span class="tag">${esc(r.d)}</span>`:""}<div class="note">${ICON}<span>${esc(note(id,i))}</span></div><div class="btns">${r.i.length||r.s.length?`<button class="lnk" data-r="${esc(id)}">Voir la recette ›</button>`:""}<button class="lnk" data-act="changer">Changer ce plat</button></div></div>`;
 }
 function renderDays(){
   $("days").innerHTML=PLAN.map((_,i)=>{const d=dateOf(i);return`<button class="day${i===sel?" on":""}${i===todayIdx?" today":""}" data-d="${i}" aria-label="${JL[d.getDay()]} ${d.getDate()}"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`}).join("");
   $("days").querySelector(".on")?.scrollIntoView({block:"nearest",inline:"center"});
 }
 function renderJour(){
-  const d=dateOf(sel),[mi,so,mm,ms]=PLAN[sel],ph=phase(sel);
+  const d=dateOf(sel),ph=phase(sel),g=lunch(sel);
   const dd=Math.round((d-T0)/864e5);const title=dd===0?"Aujourd'hui":dd===1?"Demain":`${JL[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}`;
   $("prev").style.visibility=sel>0?"visible":"hidden";$("next").style.visibility=sel<N-1?"visible":"hidden";
   let h=`<h2>${title}</h2>`+(ph?`<p class="sub">${esc(ph)}</p>`:`<p class="sub">${JL[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}</p>`);
-  if(BATCH[sel])h+=`<div class="card" style="background:var(--card2)"><div class="lab">Batch cooking</div><div>${esc(BATCH[sel])}</div></div>`;
-  h+=meal("Ce soir",so,ms);
-  if(mm==="r")h+=`<p class="pdj">Ce midi, chacun sa gamelle d'hier soir : ${esc(REC[mi].n.split(",")[0].toLowerCase())}. ${esc(REC[mi].h)}</p>`;
+  h+=meal(sel);
+  if(g)h+=`<p class="pdj">Ce midi, chacun sa gamelle d'hier soir : ${esc(RC(g).n.split(",")[0].toLowerCase())}. ${esc(RC(g).h)}</p>`;
   $("jour").innerHTML=h;
 }
 function render(){renderDays();renderJour()}
-function openRec(id){
-  const r=REC[id];
-  $("pan").innerHTML=`<div class="lab">${esc(r.a)}</div><h2>${esc(r.n)}</h2><p class="small">${r.d?esc(r.d)+" · ":""}${r.p} portion${r.p>1?"s":""} · ${esc(r.a)} · ${r.t} min${r.c?` · environ ${r.c.toFixed(2).replace(".",",")} €`:""}</p>`+
-  (r.i.length?`<div class="lab">Ingrédients</div><ul class="ing">${r.i.map(x=>`<li>${esc(x[0])}</li>`).join("")}</ul>`:"")+
-  `<div class="lab">Étapes</div><ol class="st">${r.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><div class="box"><div class="lab">Pour réchauffer</div>${esc(r.h)}</div>`;
-  $("sheet").classList.add("open");$("x").focus();
-}
+function sheet(html){$("pan").innerHTML=html;$("sheet").classList.add("open");$("pan").scrollTop=0;$("x").focus()}
 function closeRec(){$("sheet").classList.remove("open")}
-function cooked(w){
-  const ids=[];PLAN.slice(w*5,w*5+5).forEach(p=>{if(p[3]==="c")ids.push(p[1])});
-  // les batchs de la semaine
-  return ids;
+function openRec(id){
+  const r=RC(id),mine=!!recs()[id];
+  sheet(`<div class="lab">${mine?"Votre recette · ":""}${esc(r.a)}</div><h2>${esc(r.n)}</h2><p class="small">${r.d?esc(r.d)+" · ":""}${r.p} portion${r.p>1?"s":""} · ${esc(r.a)} · ${r.t} min${r.c?` · environ ${(+r.c).toFixed(2).replace(".",",")} €`:""}</p>`+
+  (r.i.length?`<div class="lab">Ingrédients</div><ul class="ing">${r.i.map(x=>`<li>${esc(x[0])}</li>`).join("")}</ul>`:"")+
+  (r.s.length?`<div class="lab">Étapes</div><ol class="st">${r.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:"")+
+  (r.h?`<div class="box"><div class="lab">Pour réchauffer</div>${esc(r.h)}</div>`:"")+
+  (mine?`<div class="btns" style="margin-top:18px"><button class="btn" data-act="modif" data-id="${esc(id)}">Modifier</button><button class="btn" data-act="suppr" data-id="${esc(id)}">Supprimer</button></div><p class="small hid" id="suppr-ok">Supprimer cette recette ? Les soirs où elle était prévue reviennent au plat d'origine. <button class="btn pri" data-act="suppr2" data-id="${esc(id)}">Oui, supprimer</button></p>`:""));
 }
+function openChanger(){
+  const cur=dinner(sel),all={...REC,...recs()};delete all.ov;
+  const ids=Object.keys(all).sort((a,b)=>(a==="fr")-(b==="fr")||(recs()[b]?1:0)-(recs()[a]?1:0));
+  sheet(`<div class="lab">${JL[dateOf(sel).getDay()]} ${dateOf(sel).getDate()} ${MO[dateOf(sel).getMonth()]}, ce soir</div><h2>Changer ce plat</h2><p class="small">Les gamelles du lendemain midi suivent toutes seules, et la liste de courses aussi.</p>`+
+  ids.map(id=>{const r=all[id];return`<button class="pick${id===cur?" on":""}" data-pick="${esc(id)}"><span><b>${esc(r.n)}</b><br><span class="small">${recs()[id]?"Votre recette · ":""}${r.t} min · ${esc(r.a)}</span></span><i>${id===cur?"actuel":"›"}</i></button>`}).join("")+
+  (plan()[sel]!=null?`<button class="btn" style="margin-top:12px" data-act="reset">Remettre le plat prévu (${esc(REC[PLAN[sel][1]].n.split(",")[0])})</button>`:"")+
+  `<button class="btn pri" style="margin-top:12px" data-act="nouvelle">+ Nouvelle recette</button>`);
+}
+const RAY_F=/(courgette|carotte|oignon|ail\b|ail |gousse|tomate fraîche|salade|concombre|poivron|pomme de terre|pommes de terre|poireau|chou|brocoli frais|champignon|citron|aubergine|épinard frais|radis|avocat|herbe|persil|basilic|fruit|banane|pomme\b|poire|orange)/i,
+RAY_B=/(poulet|dinde|bœuf|boeuf|porc|jambon|lardon|steak|haché|saumon frais|cabillaud frais|crevette|poisson frais|viande)/i,
+RAY_R=/(lait|yaourt|fromage|mozzarella|feta|emmental|parmesan|crème|beurre|œuf|oeuf|gnocchi|houmous|tenders|pâte feuilletée|pâte brisée|jus)/i,
+RAY_S=/(surgel|congel)/i;
+const guessRay=n=>RAY_S.test(n)?S:RAY_B.test(n)?B:RAY_R.test(n)?R:RAY_F.test(n)?F:E;
+function parseIng(line){
+  const t=line.trim();if(!t)return null;
+  const m=t.match(/^(\d+(?:[.,]\d+)?|½|¼)\s*(kg|g|ml|cl|l)?\b\s*(?:de |d'|d’)?(.*)$/i);
+  let q=0,u="",n=t;
+  if(m&&m[3]){q=m[1]==="½"?.5:m[1]==="¼"?.25:parseFloat(m[1].replace(",","."));u=(m[2]||"").toLowerCase();n=m[3].trim();
+    if(u==="kg"){q*=1000;u="g"}if(u==="l"){q*=1000;u="ml"}if(u==="cl"){q*=10;u="ml"}}
+  const k=n.charAt(0).toUpperCase()+n.slice(1);
+  return[t,k,q,u,guessRay(n)];
+}
+function openForm(id){
+  const r=id?recs()[id]:{n:"",d:"",p:4,a:"",t:20,c:"",i:[],s:[],h:""};
+  sheet(`<h2>${id?"Modifier la recette":"Nouvelle recette"}</h2><form id="form-rec" data-id="${esc(id||"")}">
+  <div class="f"><label for="fr-n">Nom du plat</label><input id="fr-n" required value="${esc(r.n)}" placeholder="Pâtes au pesto rosso"></div>
+  <div class="f"><label for="fr-d">Qui mange quoi (facultatif)</label><input id="fr-d" value="${esc(r.d==="Pour vous deux"?"":r.d)}" placeholder="Viande : poulet · Végé : tenders veggie"></div>
+  <div class="g3"><div class="f"><label for="fr-p">Portions</label><input id="fr-p" type="number" min="1" max="12" value="${esc(r.p)}"></div><div class="f"><label for="fr-t">Minutes</label><input id="fr-t" type="number" min="1" max="240" value="${esc(r.t)}"></div><div class="f"><label for="fr-c">Prix (€)</label><input id="fr-c" type="number" min="0" step="0.5" value="${esc(r.c)}" placeholder="6"></div></div>
+  <div class="f"><label for="fr-a">Appareil</label><input id="fr-a" value="${esc(r.a)}" placeholder="Airfryer, poêle, casserole…"></div>
+  <div class="f"><label for="fr-i">Ingrédients, un par ligne</label><textarea id="fr-i" rows="6" placeholder="400 g de pâtes complètes&#10;2 courgettes&#10;1 pot de pesto rosso">${esc(r.i.map(x=>x[0]).join("\n"))}</textarea><span class="small">Commence par la quantité : ils partent tout seuls dans la liste de courses.</span></div>
+  <div class="f"><label for="fr-s">Étapes, une par ligne</label><textarea id="fr-s" rows="5">${esc(r.s.join("\n"))}</textarea></div>
+  <div class="f"><label for="fr-h">Pour réchauffer la gamelle</label><input id="fr-h" value="${esc(r.h)}" placeholder="Micro-ondes 2 min"></div>
+  <div class="btns"><button class="btn pri" type="submit">${id?"Enregistrer":"Ajouter la recette"}</button></div></form>`);
+}
+function saveForm(f){
+  const all=recs(),id=f.dataset.id||"u"+Date.now().toString(36);
+  const lines=v=>v.split("\n").map(x=>x.trim()).filter(Boolean);
+  all[id]={n:$("fr-n").value.trim()||"Sans nom",d:$("fr-d").value.trim()||"Pour vous deux",p:Math.max(1,parseInt($("fr-p").value)||4),t:Math.max(1,parseInt($("fr-t").value)||20),c:parseFloat(String($("fr-c").value).replace(",","."))||0,a:$("fr-a").value.trim()||"Cuisine",i:lines($("fr-i").value).map(parseIng).filter(Boolean),s:lines($("fr-s").value),h:$("fr-h").value.trim()};
+  st.set("recs",all);renderRecettes();openRec(id);
+}
+function cooked(w){const ids=[];for(let i=w*5;i<w*5+5;i++)ids.push(dinner(i));return ids}
 function renderCourses(){
   const ids=cooked(week),agg=new Map();let cost=0;
   const add=(k,q,u,ray)=>{if(!k)return;const key=k+"|"+u;const o=agg.get(key)||{k,q:0,u,ray};o.q+=q;agg.set(key,o)};
-  ids.forEach(id=>{const r=REC[id];cost+=r.c;r.i.forEach(x=>add(x[1],x[2],x[3],x[4]))});
-  const done=st.get("courses"+week,{}),rays=[F,B,R,S,E,P];
+  ids.forEach(id=>{const r=RC(id);cost+=+r.c||0;r.i.forEach(x=>add(x[1],x[2],x[3],x[4]))});
+  const done=st.get("courses"+week,{}),rays=[F,B,R,S,E,P],mine=st.get("articles"+week,[]);
   const fmt=o=>{if(!o.q)return"";if(o.u==="g"&&o.q>=1000)return(o.q/1000).toString().replace(".",",")+" kg";if(o.u==="ml"&&o.q>=1000)return(o.q/1000).toString().replace(".",",")+" l";return(Math.ceil(o.q*2)/2).toString().replace(".",",")+(o.u?" "+o.u:"")};
-  let h=`<div class="card"><div class="tot"><span>Budget estimé de la semaine ${week+1}<br><span class="small">du lundi ${week?"14 au vendredi 18":"7 au vendredi 11"} décembre, prix Leclerc estimés (marque Repère)</span></span><b>${Math.round(cost)} €</b></div><div class="bar"><i style="width:${Math.min(100,cost/BUDGET*100).toFixed(1)}%"></i></div><div class="small" style="margin-top:8px">Sur ${Math.round(BUDGET)} € par semaine (250 € par mois), il reste environ ${Math.max(0,Math.round(BUDGET-cost))} € pour les petits-déj, les goûters et le week-end, qui ne sont pas prévus ici.</div><div class="small" style="margin-top:8px">${ids.length} dîners pour vous deux, gamelles du lendemain midi comprises. Une seule liste, une seule fois chez Leclerc.</div></div>`;
+  const row=(key,label,qty,del)=>{const ok=!!done[key];return`<div class="it${ok?" ok":""}"><input type="checkbox" id="c-${esc(key)}" data-c="${esc(key)}"${ok?" checked":""}><label for="c-${esc(key)}">${esc(label)}</label><em>${esc(qty)}</em>${del!=null?`<button class="del" data-del="${del}" aria-label="Retirer ${esc(label)}">×</button>`:""}</div>`};
+  let h=`<div class="card"><div class="tot"><span>Budget estimé de la semaine ${week+1}<br><span class="small">du lundi ${week?"14 au vendredi 18":"7 au vendredi 11"} décembre, prix Leclerc estimés (marque Repère)</span></span><b>${Math.round(cost)} €</b></div><div class="bar"><i style="width:${Math.min(100,cost/BUDGET*100).toFixed(1)}%"></i></div><div class="small" style="margin-top:8px">Sur ${Math.round(BUDGET)} € par semaine (250 € par mois), il reste environ ${Math.max(0,Math.round(BUDGET-cost))} € pour les petits-déj, les goûters et le week-end, qui ne sont pas prévus ici. Vos articles ajoutés ne sont pas comptés.</div><div class="small" style="margin-top:8px">${ids.length} dîners pour vous deux, gamelles du lendemain midi comprises. Une seule liste, une seule fois chez Leclerc.</div></div>`;
+  h+=`<form id="form-art" class="add"><label for="art-n" class="small">Ajouter un article (lessive, café, petit-déj…)</label><div class="addrow"><input id="art-n" placeholder="Café moulu" autocomplete="off"><button class="btn pri" type="submit">Ajouter</button></div></form>`;
+  if(mine.length)h+=`<div class="ray">Vos articles</div>`+mine.map((n,j)=>row("a|"+n,n,"",j)).join("");
   rays.forEach(ray=>{
     const its=[...agg.values()].filter(o=>o.ray===ray).sort((a,b)=>a.k.localeCompare(b.k,"fr"));if(!its.length)return;
-    h+=`<div class="ray">${ray}</div>`+its.map(o=>{const key=o.k+"|"+o.u,ok=!!done[key];return`<label class="it${ok?" ok":""}"><input type="checkbox" data-c="${esc(key)}"${ok?" checked":""}><span>${esc(o.k)}</span><em>${esc(fmt(o))}</em></label>`}).join("");
+    h+=`<div class="ray">${ray}</div>`+its.map(o=>row(o.k+"|"+o.u,o.k,fmt(o))).join("");
   });
-  h+=`<p class="small" style="margin-top:18px">Coche au fur et à mesure dans le magasin, c'est gardé sur cet appareil.</p>`;
+  h+=`<p class="small" style="margin-top:18px">Coche au fur et à mesure dans le magasin, c'est gardé sur ce téléphone.</p>`;
   $("courses").innerHTML=h;
 }
 function renderRecettes(){
-  const uses={};PLAN.forEach((p,i)=>{[0,1].forEach(k=>{const id=p[k];(uses[id]=uses[id]||[]).push(i)})});
-  $("recettes").innerHTML=Object.keys(REC).filter(id=>id!=="fr"&&id!=="ov").map(id=>{const r=REC[id];const u=uses[id]||[];const when=id==="ov"?"Tous les matins":u.map(i=>JS[dateOf(i).getDay()]+" "+dateOf(i).getDate()).filter((v,j,a)=>a.indexOf(v)===j).join(", ");
-    return`<button class="card rc" data-r="${id}"><span><span class="lab">${esc(r.a)} · ${r.t} min${r.b?" · batch":""}</span><h3>${esc(r.n)}</h3><span class="m">${esc(when)}</span></span><i>›</i></button>`}).join("");
+  const uses={};PLAN.forEach((_,i)=>{const id=dinner(i);(uses[id]=uses[id]||[]).push(i)});
+  const all={...recs(),...REC};delete all.fr;delete all.ov;
+  $("recettes").innerHTML=`<button class="btn pri" data-act="nouvelle" style="margin-bottom:14px">+ Ajouter une recette</button>`+Object.keys(all).map(id=>{const r=all[id];const u=uses[id]||[];const when=u.length?u.map(i=>JS[dateOf(i).getDay()]+" "+dateOf(i).getDate()).join(", "):"Pas prévue en ce moment";
+    return`<button class="card rc" data-r="${esc(id)}"><span><span class="lab">${recs()[id]?"Votre recette · ":""}${esc(r.a)} · ${r.t} min</span><h3>${esc(r.n)}</h3><span class="m">${esc(when)}</span></span><i>›</i></button>`}).join("");
 }
 function renderChauffe(){
   $("regles").innerHTML=REGLES.map(x=>`<li>${esc(x)}</li>`).join("");
-  $("parplat").innerHTML=["pr","pc","dl","wr","pt","sa","cu","qd"].map(id=>`<li><span><b>${esc(REC[id].n.split(",")[0])}</b> : ${esc(REC[id].h)}</span></li>`).join("");
+  const ids=[...new Set(PLAN.map((_,i)=>dinner(i)))].filter(id=>RC(id).h&&id!=="fr");
+  $("parplat").innerHTML=ids.map(id=>`<li><span><b>${esc(RC(id).n.split(",")[0])}</b> : ${esc(RC(id).h)}</span></li>`).join("");
 }
 function initReglages(){
   const c=st.get("cyc",{on:true,d:"2026-11-23",l:28});$("cyc-on").checked=c.on;$("cyc-d").value=c.d;$("cyc-l").value=c.l;
   const save=()=>{const l=Math.min(40,Math.max(21,parseInt($("cyc-l").value)||28));st.set("cyc",{on:$("cyc-on").checked,d:$("cyc-d").value,l});renderJour()};
   ["cyc-on","cyc-d","cyc-l"].forEach(id=>$(id).addEventListener("change",save));
 }
+const KEYS=["recs","plan","articles0","articles1","cyc"];
+function code(){const o={};KEYS.forEach(k=>{const v=st.get(k,null);if(v!=null)o[k]=v});return"MENUS1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+async function copier(){
+  const c=code(),msg=$("part-msg");$("part-code").value=c;
+  try{await navigator.clipboard.writeText(c);msg.textContent="Code copié. Colle-le dans un message à l'autre téléphone."}catch(e){$("part-code").select();msg.textContent="Le code est dans la case ci-dessous : sélectionne-le et copie-le."}
+}
+function importer(){
+  const msg=$("imp-msg"),t=$("imp-code").value.trim();
+  try{
+    if(!t.startsWith("MENUS1:"))throw 0;
+    const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(7)))));
+    if(typeof o!=="object"||!o)throw 0;
+    KEYS.forEach(k=>{if(o[k]!==undefined)st.set(k,o[k])});
+    initReglages();renderRecettes();renderChauffe();render();
+    msg.textContent="C'est fait : recettes, plats changés, articles et cycle sont maintenant les mêmes que sur l'autre téléphone.";$("imp-code").value="";
+  }catch(e){msg.textContent="Ce code ne marche pas. Vérifie qu'il est copié en entier, depuis MENUS1: jusqu'à la fin."}
+}
 function show(v){
   document.querySelectorAll(".app>section").forEach(s=>s.classList.toggle("hid",s.id!=="v-"+v));
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  if(v==="courses")renderCourses();if(v==="menus")render();window.scrollTo(0,0);
+  if(v==="courses")renderCourses();if(v==="menus")render();if(v==="recettes")renderRecettes();if(v==="chauffe")renderChauffe();window.scrollTo(0,0);
 }
+function setPlan(id){const p=plan();if(id==null||id===PLAN[sel][1])delete p[sel];else p[sel]=id;st.set("plan",p);closeRec();render();renderRecettes()}
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-d],[data-r],[data-v]");if(!t)return;
-  if(t.dataset.d!=null){sel=+t.dataset.d;render()}else if(t.dataset.r)openRec(t.dataset.r);else if(t.dataset.v)show(t.dataset.v);
+  const t=e.target.closest("[data-d],[data-r],[data-v],[data-act],[data-pick],[data-del]");if(!t)return;
+  if(t.dataset.d!=null){sel=+t.dataset.d;render()}
+  else if(t.dataset.r)openRec(t.dataset.r);
+  else if(t.dataset.v)show(t.dataset.v);
+  else if(t.dataset.pick)setPlan(t.dataset.pick);
+  else if(t.dataset.del!=null){const a=st.get("articles"+week,[]);a.splice(+t.dataset.del,1);st.set("articles"+week,a);renderCourses()}
+  else{const a=t.dataset.act;
+    if(a==="changer")openChanger();
+    else if(a==="reset")setPlan(null);
+    else if(a==="nouvelle")openForm();
+    else if(a==="modif")openForm(t.dataset.id);
+    else if(a==="suppr")$("suppr-ok").classList.remove("hid");
+    else if(a==="suppr2"){const id=t.dataset.id,all=recs();delete all[id];st.set("recs",all);const p=plan();Object.keys(p).forEach(k=>{if(p[k]===id)delete p[k]});st.set("plan",p);closeRec();renderRecettes();render()}
+    else if(a==="copier")copier();
+    else if(a==="importer")importer();}
+});
+document.addEventListener("submit",e=>{
+  e.preventDefault();
+  if(e.target.id==="form-rec")saveForm(e.target);
+  if(e.target.id==="form-art"){const n=$("art-n").value.trim();if(!n)return;const a=st.get("articles"+week,[]);if(!a.includes(n))a.push(n);st.set("articles"+week,a);renderCourses();$("art-n").focus()}
 });
 $("courses").addEventListener("change",e=>{const k=e.target.dataset.c;if(!k)return;const d=st.get("courses"+week,{});d[k]=e.target.checked;st.set("courses"+week,d);e.target.closest(".it").classList.toggle("ok",e.target.checked)});
 $("prev").onclick=()=>{if(sel>0){sel--;render()}};$("next").onclick=()=>{if(sel<N-1){sel++;render()}};
@@ -280,7 +388,7 @@ $("w1").onclick=()=>{week=0;$("w1").classList.add("on");$("w2").classList.remove
 $("w2").onclick=()=>{week=1;$("w2").classList.add("on");$("w1").classList.remove("on");renderCourses()};
 if(week){$("w2").classList.add("on");$("w1").classList.remove("on")}
 $("x").onclick=closeRec;$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeRec()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeRec();if($("sheet").classList.contains("open")||document.getElementById("v-menus").classList.contains("hid"))return;if(e.key==="ArrowLeft"&&sel>0){sel--;render()}if(e.key==="ArrowRight"&&sel<N-1){sel++;render()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeRec();if($("sheet").classList.contains("open")||$("v-menus").classList.contains("hid")||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==="ArrowLeft"&&sel>0){sel--;render()}if(e.key==="ArrowRight"&&sel<N-1){sel++;render()}});
 initReglages();renderRecettes();renderChauffe();render();
 if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 }
