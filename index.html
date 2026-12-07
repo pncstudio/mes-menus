@@ -268,9 +268,11 @@ const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const now=new Date(),T0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 const weekOf=d=>Math.floor(Math.round((d-D0)/864e5)/7);
 const W_NOW=Math.max(0,weekOf(T0));
+// début du plan : lundi 14 déc. 2026 (la semaine du 7, ils finissent ce qu'il y a)
+const W_START=Math.max(W_NOW,1);
 const monday=w=>addD(D0,w*7);
 let STRIP=[],N=0;
-function buildStrip(){STRIP=[];for(let w=W_NOW;w<W_NOW+3;w++)for(let k=0;k<7;k++){const d=addD(monday(w),k);if(k<5||dinner(d)!=="-")STRIP.push(d)}N=STRIP.length}
+function buildStrip(){STRIP=[];for(let w=W_START;w<W_START+3;w++)for(let k=0;k<7;k++){const d=addD(monday(w),k);if(k<5||dinner(d)!=="-")STRIP.push(d)}N=STRIP.length}
 // migration des données de la version précédente (index 0..9 → dates)
 (function(){try{if(st.get("v3",false))return;const old=[0,1,2,3,4,7,8,9,10,11].map(n=>ymd(addD(D0,n)));
   const p=st.get("plan",{}),np={};Object.keys(p).forEach(k=>{if(/^\d+$/.test(k)&&old[+k])np[old[k]]=p[k];else np[k]=p[k]});localStorage.setItem("mm-plan",JSON.stringify(np));
@@ -318,7 +320,7 @@ const baseDinner=d=>weekend(d)?"-":genWeek(weekOf(d))[d.getDay()-1];
 const dinner=d=>{const o=plan()[dkey(d)];return o==="-"?"-":o&&exists(o)?o:baseDinner(d)};
 const lunch=d=>{if(d.getDay()===1)return null;const p=dinner(addD(d,-1));return p!=="-"&&RC(p).p>2?p:null};
 buildStrip();
-let sel=Math.max(0,STRIP.findIndex(d=>d>=T0)),week=W_NOW;
+let sel=Math.max(0,STRIP.findIndex(d=>d>=T0)),week=W_START;
 const $=id=>document.getElementById(id);
 const ICON='<svg viewBox="0 0 24 24"><path d="M8 4c-1 2 1 3 0 5M12 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5"/><path d="M4 13h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/></svg>';
 const UP='<svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.6 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"/></svg>';
@@ -445,7 +447,7 @@ function prepDimanche(w){
 function moisResume(){
   const m=T0.getMonth(),y=T0.getFullYear(),tk=st.get("tickets",{});let spent=0,est=0;
   for(let w=0;w<60;w++){const mo=monday(w);if(mo.getFullYear()>y||(mo.getFullYear()===y&&mo.getMonth()>m))break;if(mo.getMonth()!==m||mo.getFullYear()!==y)continue;
-    const v=tk[ymd(mo)];if(v!=null)spent+=+v;else if(w>=W_NOW)est+=weekCost(w)+extra()}
+    const v=tk[ymd(mo)];if(v!=null)spent+=+v;else if(w>=W_START)est+=weekCost(w)+extra()}
   return{spent,est,mois:MO[m]};
 }
 function renderCourses(){
@@ -486,9 +488,9 @@ function openBilan(){
 }
 function icsText(){
   const z=n=>String(n).padStart(2,"0"),D=d=>`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}`,x=t=>String(t).replace(/[\\;,]/g,m=>"\\"+m).replace(/\n/g,"\\n");
-  const st0=D(monday(W_NOW))+"T000000Z",ev=[],run=st.get("run",{});
+  const st0=D(monday(W_START))+"T000000Z",ev=[],run=st.get("run",{});
   const add=(uid,d,sum,o={})=>ev.push(["BEGIN:VEVENT",`UID:${uid}-${D(d)}@meals-of-the-week`,`DTSTAMP:${st0}`,...(o.h?[`DTSTART:${D(d)}T${o.h}00`,`DTEND:${D(d)}T${o.f}00`]:[`DTSTART;VALUE=DATE:${D(d)}`,`DTEND;VALUE=DATE:${D(addD(d,1))}`]),`SUMMARY:${x(sum)}`,...(o.desc?[`DESCRIPTION:${x(o.desc)}`]:[]),...(o.al?["BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${x(o.al[1])}`,`TRIGGER:${o.al[0]}`,"END:VALARM"]:[]),"END:VEVENT"].join("\r\n"));
-  for(let w=W_NOW;w<W_NOW+3;w++){
+  for(let w=W_START;w<W_START+3;w++){
     add("prep",addD(monday(w),-1),"Préparation de la semaine (20 min)",{h:"1700",f:"1720",desc:prepDimanche(w).join("\n"),al:["PT0M","Préparation de la semaine"]});
     for(let k=0;k<7;k++){const d=addD(monday(w),k),id=dinner(d),sp=SPORT[d.getDay()]||[];
       sp.forEach(n=>add(n.split(" ")[0].toLowerCase(),d,n));if(run[ymd(d)])add("course",d,"Course à pied");
@@ -506,7 +508,7 @@ function texteListe(){
   if(mine.length)t+=`\nVos articles\n`+mine.map(n=>"- "+n).join("\n")+"\n";
   return t;
 }
-function renderWeeks(){$("wsel").innerHTML=[0,1,2].map(k=>`<button data-w="${W_NOW+k}" class="${week===W_NOW+k?"on":""}">${k===0?"Cette semaine":k===1?"Suivante":"Dans 2 sem."}</button>`).join("")}
+function renderWeeks(){$("wsel").innerHTML=[0,1,2].map(k=>{const w=W_START+k,d=monday(w);return`<button data-w="${w}" class="${week===w?"on":""}">${w===W_NOW?"Cette semaine":"Sem. du "+d.getDate()}</button>`}).join("")}
 function renderRecettes(){
   const uses={};STRIP.forEach(d=>{const id=dinner(d);if(id==="-")return;(uses[id]=uses[id]||[]).push(d)});
   const all={...recs(),...REC};delete all.fr;delete all.ov;const nt=notes();
@@ -569,7 +571,7 @@ document.addEventListener("click",async e=>{
     if(a==="changer")openChanger();
     else if(a==="dehors")openDehors();
     else if(a==="bilan")openBilan();
-    else if(a==="coll-add"){const i=+t.dataset.i,k="articles:"+ymd(monday(W_NOW)),l=st.get(k,[]);COLL[i].a.forEach(x=>{if(!l.includes(x))l.push(x)});st.set(k,l);$("coll-"+i).textContent="Ajouté aux courses de cette semaine";renderCourses()}
+    else if(a==="coll-add"){const i=+t.dataset.i,k="articles:"+ymd(monday(W_START)),l=st.get(k,[]);COLL[i].a.forEach(x=>{if(!l.includes(x))l.push(x)});st.set(k,l);$("coll-"+i).textContent="Ajouté aux courses de la semaine qui vient";renderCourses()}
     else if(a==="annuler-dehors")annulerDehors();
     else if(a==="fait"||a==="run"){const n=a==="fait"?"faits":"run",o=st.get(n,{}),k=dkey(STRIP[sel]);if(o[k])delete o[k];else o[k]=true;st.set(n,o);render()}
     else if(a==="reset")setPlan(null);
