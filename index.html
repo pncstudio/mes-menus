@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mes menus">
+<meta name="theme-color" content="#1b1219">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Mes menus</title>
+<meta name="claude:search" content="Appli de menus pour deux qui planifie les dîners du lundi au vendredi sur deux semaines, les restes devenant les gamelles du lendemain midi, avec les recettes, la liste de courses par semaine et les règles pour réchauffer. Menus anti-inflammatoires et petit budget, avec une phase du cycle estimée pour chaque jour. Interface sombre prune et corail, façon appli mobile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, une appli perso qu'on ouvre en cuisine
+   IDEA le carnet de batch cooking : un jour = midi + soir, la 2e portion du soir devient le midi
+   PICTURE la journée choisie, cartes Midi / Soir en grand sous la frise des jours
+   COLOUR fond prune-noir, cartes prune, accent corail, texte rose très pâle
+   TYPE Outfit 700 titres + Outfit 400 texte
+   LAYOUT une colonne d'appli centrée (560px), barre d'onglets en bas ; même chose sur téléphone */
+:root{color-scheme:dark;--bg:#1b1219;--card:#2a1e29;--card2:#33253a;--line:#3f2f40;--ink:#f6eef2;--mute:#bba9b6;--acc:#f2665a;--acc2:#ff8a7a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--acc2);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 110px max(16px,env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+h1{font-size:clamp(26px,7.5vw,34px);white-space:nowrap;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+h2{font-size:26px;line-height:1.1;letter-spacing:-.01em;margin:0 0 4px;font-weight:700}
+.seg{display:flex;background:var(--card);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;padding:8px 14px;white-space:nowrap;border-radius:999px;color:var(--mute);min-height:40px}
+.seg button.on{background:var(--ink);color:var(--bg);font-weight:600}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;scroll-snap-align:start;width:56px;height:68px;border-radius:18px;border:1.5px solid var(--line);background:none;display:grid;place-content:center;text-align:center;line-height:1.1}
+.day small{font-size:13px;color:var(--mute)}
+.day b{font-size:22px;font-weight:600}
+.day.today{border-color:var(--acc)}
+.day.on{background:var(--acc);border-color:var(--acc)}
+.day.on small{color:#fff}
+.nav{display:flex;justify-content:space-between;align-items:center;margin:10px 0 18px;min-height:44px}
+.nav button{border:0;background:none;color:var(--mute);padding:10px 4px;min-height:44px}
+.nav .mid{color:var(--acc2);font-weight:500}
+.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border-radius:22px;padding:18px 20px;margin-bottom:14px}
+.lab{color:var(--acc2);font-size:14px;font-weight:500}
+.card h3{font-size:20px;line-height:1.25;margin:2px 0 12px;font-weight:600}
+.note{display:flex;gap:12px;border-top:1px solid var(--line);padding-top:12px;color:#e3d6de}
+.note svg{flex:none;width:22px;height:22px;stroke:var(--mute);fill:none;stroke-width:1.6;margin-top:1px}
+.lnk{border:0;background:none;color:var(--acc2);font-weight:500;padding:10px 0 0;min-height:36px}
+.pdj{color:var(--mute);font-size:15px;margin:6px 4px 0}
+.pdj button{border:0;background:none;color:var(--acc2);text-decoration:underline;padding:4px 0}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--card2);color:var(--mute);margin:0 6px 6px 0}
+.sheet{position:fixed;inset:0;background:rgb(10 5 10/.7);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.open{display:flex}
+.pan{background:var(--card);width:100%;max-width:560px;max-height:88%;overflow:auto;border-radius:26px 26px 0 0;padding:22px 22px 40px;position:relative}
+.x{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--acc);background:var(--card);font-size:20px}
+.pan h2{padding-right:52px}
+.ing{list-style:none;padding:0;margin:6px 0 18px}
+.ing li{padding:10px 0;border-bottom:1px solid var(--line)}
+ol.st{padding-left:22px;margin:6px 0 16px}
+ol.st li{margin-bottom:10px}
+ol.st li::marker{color:var(--acc2);font-weight:600}
+.box{background:var(--card2);border-radius:16px;padding:14px 16px;margin-top:6px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 14px}
+.bar{height:10px;border-radius:99px;background:var(--card2);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.tot b{font-size:32px;color:var(--acc2);white-space:nowrap}
+.ray{font-size:14px;color:var(--acc2);font-weight:500;margin:18px 0 4px}
+.it{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-height:48px;cursor:pointer}
+.it input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.it span{flex:1}
+.it em{font-style:normal;color:var(--mute);white-space:nowrap}
+.it.ok span{text-decoration:line-through;color:var(--mute)}
+.rl{list-style:none;padding:0;margin:0}
+.rl li{display:flex;gap:12px;padding:10px 0}
+.rl li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-top:9px}
+.rc{width:100%;text-align:left;border:0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rc h3{margin:2px 0 4px}
+.rc .m{color:var(--mute);font-size:14px}
+.rc i{font-style:normal;color:var(--acc2);font-size:22px}
+.f{display:grid;gap:6px;margin-bottom:16px}
+.f input[type=date],.f input[type=number]{font:inherit;font-size:16px;background:var(--card2);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;color-scheme:dark}
+.sw{display:flex;align-items:center;gap:12px;min-height:44px}
+.sw input{width:22px;height:22px;accent-color:var(--acc)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:rgb(27 18 25/.96);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabs div{display:flex;width:100%;max-width:560px}
+.tabs button{flex:1;border:0;background:none;color:var(--mute);font-size:13px;display:grid;justify-items:center;gap:2px;padding:6px 0;min-height:52px}
+.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7}
+.tabs button.on{color:var(--acc2)}
+.hid{display:none}
+.small{font-size:14px;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.sheet.open .pan{animation:up .25s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section id="v-menus">
+    <div class="top"><h1>Mes menus</h1><span class="small">Les dîners</span></div>
+    <div class="days" id="days"></div>
+    <div class="nav"><button id="prev">← Hier</button><button class="mid" id="mid">Aujourd'hui</button><button id="next">Demain →</button></div>
+    <div id="jour"></div>
+  </section>
+  <section id="v-courses" class="hid">
+    <div class="top"><h1>Courses</h1><div class="seg"><button id="w1" class="on">Sem. 1</button><button id="w2">Sem. 2</button></div></div>
+    <div id="courses"></div>
+  </section>
+  <section id="v-recettes" class="hid">
+    <div class="top"><h1>Recettes</h1></div>
+    <p class="sub">Les dîners du lundi au vendredi, jusqu'au 18 décembre. 25 minutes maximum. Touche une recette pour l'ouvrir.</p>
+    <div id="recettes"></div>
+  </section>
+  <section id="v-chauffe" class="hid">
+    <div class="top"><h1>Réchauffer</h1></div>
+    <div class="card"><h3>Les règles pour réchauffer</h3><ul class="rl" id="regles"></ul></div>
+    <div class="card"><h3>Selon le plat</h3><ul class="rl" id="parplat"></ul></div>
+  </section>
+  <section id="v-reglages" class="hid">
+    <div class="top"><h1>Réglages</h1></div>
+    <div class="card">
+      <h3>Le cycle</h3>
+      <label class="sw"><input type="checkbox" id="cyc-on"> Adapter les menus à mon cycle</label>
+      <div class="f"><label for="cyc-d">Premier jour des dernières règles</label><input type="date" id="cyc-d"></div>
+      <div class="f"><label for="cyc-l">Durée du cycle (jours)</label><input type="number" id="cyc-l" min="21" max="40"></div>
+      <p class="small">Les phases sont estimées à partir de ces deux réglages, rien n'est envoyé ailleurs. Valeurs d'exemple au départ : remplace-les par celles de Clue.</p>
+    </div>
+    <div class="card">
+      <h3>Les principes du plan</h3>
+      <ul class="rl">
+        <li>Pour 2 : une personne flexitarienne (poisson, œufs, pois chiches, lentilles, substituts de viande comme les tenders veggie Happyvore ; pas de viande, pas de tofu) et une qui mange de tout. Dans les plats avec viande, la part végé est cuite en même temps.</li>
+        <li>Budget : 250 € par mois, soit environ 58 € de courses par semaine.</li>
+        <li>Pas de sucré-salé ni de gingembre : les plats salés n'ont ni fruit, ni coco, ni patate douce, ni courge sucrée. Le sucré reste au petit-déj et au goûter.</li>
+        <li>Anti-inflammatoire : légumes à chaque repas, céréales complètes, légumineuses, poisson, curcuma, cumin, huile d'olive ; peu de sucre, de charcuterie et de plats industriels.</li>
+        <li>Petit budget : produits de base, surgelés nature, boîtes de légumineuses, environ 2 € la portion.</li>
+        <li>Seulement les dîners, du lundi au vendredi, des plats simples de 25 minutes maximum. On cuisine 4 portions : 2 pour le dîner, 2 gamelles pour le lendemain midi (une chacun). Le vendredi soir, juste 2 assiettes.</li>
+        <li>Courses : tout chez Leclerc, une fois par semaine, marque Repère quand elle existe.</li>
+        <li>Appareils : airfryer Ninja à 2 tiroirs (un tiroir pour la part viande, l'autre pour la part végé ou les légumes, avec Sync pour finir ensemble), four, plaques de cuisson et micro-ondes.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs"><div>
+  <button data-v="menus" class="on"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Menus</button>
+  <button data-v="courses"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.5 11h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Courses</button>
+  <button data-v="recettes"><svg viewBox="0 0 24 24"><path d="M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h10M10 8h5M10 11h5"/></svg>Recettes</button>
+  <button data-v="chauffe"><svg viewBox="0 0 24 24"><path d="M8 4c-1 2 1 3 0 5M12 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5"/><path d="M4 13h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/></svg>Réchauffer</button>
+  <button data-v="reglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Réglages</button>
+</div></nav>
+
+<div class="sheet" id="sheet"><div class="pan" role="dialog" aria-modal="true"><button class="x" id="x" aria-label="Fermer">×</button><div id="pan"></div></div></div>
+
+<script>
+{
+const F="Fruits et légumes",B="Viande et poisson",R="Frais",E="Épicerie",S="Surgelés",P="Placard (vérifie avant)";
+// [texte affiché, article de courses, quantité, unité, rayon]
+const REC={
+pr:{n:"Pâtes au pesto rosso, courgettes et mozzarella",d:"Pour vous deux",p:4,a:"Casserole + poêle",t:15,c:5,i:[["400 g de pâtes complètes","Pâtes complètes",400,"g",E],["1 pot de pesto rosso","Pesto rosso (pot 190 g)",1,"",E],["2 courgettes","Courgettes",2,"",F],["1 boule de mozzarella","Mozzarella",1,"",R],["Huile d'olive, sel, poivre","Huile d'olive",0,"",P]],s:["Fais cuire les pâtes.","Pendant ce temps, courgettes en demi-rondelles à la poêle avec un filet d'huile, 8 min.","Égoutte les pâtes en gardant un fond d'eau de cuisson, mélange avec le pesto, les courgettes et la mozzarella en morceaux.","2 boîtes au frigo pour demain midi."],h:"Micro-ondes 2 min avec 1 c. à soupe d'eau, ou froid en salade de pâtes."},
+pc:{n:"Poulet ou tenders veggie, pommes de terre et brocolis rôtis",d:"Viande : poulet · Végé : tenders veggie",p:4,a:"Airfryer Ninja 2 tiroirs",t:25,c:9.5,i:[["2 blancs de poulet (part viande)","Blancs de poulet",2,"",B],["1 boîte de tenders veggie Happyvore (part végé)","Tenders veggie Happyvore",1,"",R],["800 g de pommes de terre","Pommes de terre",800,"g",F],["1 sachet de brocolis surgelés (600 g)","Brocolis surgelés",600,"g",S],["2 c. à soupe d'huile d'olive","Huile d'olive",0,"",P],["2 c. à café de paprika, 1 de curcuma, ail en poudre, sel","Paprika, curcuma",0,"",P]],s:["Coupe le poulet en lanières et les pommes de terre en cubes.","Poulet avec un peu d'huile et les épices. Pommes de terre et brocolis avec le reste de l'huile et du sel.","Tiroir 1 : pommes de terre 200 °C, 22 min ; ajoute les brocolis à mi-cuisson.","Tiroir 2 : poulet 200 °C, 14 min. Lance avec la fonction Sync pour que les deux tiroirs finissent ensemble.","Les tenders veggie sont déjà cuits : 8 min à 200 °C dans le tiroir 2 une fois le poulet sorti, pendant que tu sers.","Ce soir 2 assiettes ; 2 boîtes au frigo pour demain midi, étiquetées viande et végé."],h:"Airfryer 180 °C, 5 min pour que poulet et tenders restent croustillants, ou micro-ondes 2 min."},
+dl:{n:"Dhal express de lentilles corail et épinards",d:"Pour vous deux",p:4,a:"Casserole",t:25,c:4,i:[["300 g de lentilles corail","Lentilles corail",300,"g",E],["1 oignon","Oignons",1,"",F],["2 gousses d'ail","Ail (gousses)",2,"",F],["1 boîte de tomates concassées","Tomates concassées",400,"g",E],["200 g d'épinards surgelés","Épinards surgelés",200,"g",S],["200 g de riz basmati","Riz basmati",200,"g",E],["Curcuma, cumin","Curcuma, cumin",0,"",P]],s:["Oignon et ail hachés revenus 3 min, puis les épices.","Lentilles rincées, tomates et 600 ml d'eau, 15 min à feu moyen. Riz à côté.","Épinards les 5 dernières minutes, sel, filet d'huile d'olive.","2 boîtes au frigo pour demain midi."],h:"Micro-ondes 2 min 30, remue à mi-temps."},
+wr:{n:"Wraps poulet ou thon, crudités et fromage frais",d:"Viande : poulet · Végé : thon",p:4,a:"Poêle",t:15,c:9,i:[["8 tortillas complètes","Tortillas complètes",8,"",E],["2 blancs de poulet (part viande)","Blancs de poulet",2,"",B],["1 boîte de thon (part végé)","Thon au naturel (boîte)",1,"",E],["1 fromage frais type Saint Môret","Fromage frais",1,"",R],["1 sachet de carottes râpées","Carottes râpées",1,"",F],["1 concombre","Concombre",1,"",F],["1 salade","Salade",1,"",F],["Paprika, sel","Paprika, curcuma",0,"",P]],s:["Poulet en lanières à la poêle avec paprika et sel, 8 min.","Tartine les tortillas de fromage frais, ajoute salade, carottes, concombre en bâtonnets.","Poulet pour 4 wraps (part viande), thon émietté pour les 4 autres (part végé). Roule.","2 wraps chacun ce soir, 2 chacun emballés pour demain midi."],h:"Se mange froid. Pour un wrap chaud : airfryer 180 °C, 3 min."},
+om:{n:"Omelette épinards-feta et pommes de terre rôties",d:"Pour vous deux",p:2,a:"Airfryer + poêle",t:25,c:4.5,i:[["6 œufs","Œufs",6,"",R],["200 g d'épinards surgelés","Épinards surgelés",200,"g",S],["100 g de feta","Feta",100,"g",R],["600 g de pommes de terre","Pommes de terre",600,"g",F],["Huile d'olive, sel, poivre","Huile d'olive",0,"",P]],s:["Pommes de terre en quartiers avec un filet d'huile, airfryer 200 °C, 20 min (les 2 tiroirs si besoin).","Fais dégeler les épinards à la poêle, ajoute les œufs battus et la feta émiettée.","Cuis à feu doux 5 min, plie l'omelette et coupe-la en deux."],h:"À manger tout de suite."},
+pt:{n:"Pâtes complètes au thon, brocolis et citron",d:"Pour vous deux",p:4,a:"Casserole",t:15,c:5,i:[["320 g de pâtes complètes","Pâtes complètes",320,"g",E],["2 boîtes de thon au naturel","Thon au naturel (boîte)",2,"",E],["600 g de brocolis surgelés","Brocolis surgelés",600,"g",S],["2 citrons","Citrons",2,"",F],["2 gousses d'ail","Ail (gousses)",2,"",F],["Huile d'olive, sel, poivre","Huile d'olive",0,"",P]],s:["Cuis les pâtes, ajoute les brocolis dans la même eau 4 min avant la fin.","Égoutte, mélange avec le thon émietté, l'ail râpé, le zeste et le jus des citrons, un filet d'huile.","2 boîtes au frigo pour demain midi."],h:"Bon froid en salade, ou micro-ondes 2 min."},
+sa:{n:"Colin au citron, quinoa et haricots verts",d:"Pour vous deux",p:4,a:"Airfryer + casserole",t:20,c:7.5,i:[["4 filets de colin surgelés","Filets de colin surgelés",4,"",S],["300 g de quinoa","Quinoa",300,"g",E],["600 g de haricots verts surgelés","Haricots verts surgelés",600,"g",S],["2 citrons","Citrons",2,"",F],["Huile d'olive, herbes, sel","Huile d'olive",0,"",P]],s:["Rince le quinoa, cuis-le 12 min dans 2 fois son volume d'eau.","Tiroir 1 : colin avec un filet d'huile et les herbes, 190 °C, 12 min. Tiroir 2 : haricots verts, 200 °C, 12 min.","Arrose de citron. 2 portions au frigo, à manger froides en bowl."],h:"Froid en bowl, c'est meilleur. Sinon micro-ondes 1 min 30, une seule fois."},
+cu:{n:"Curry de pois chiches, chou-fleur et épinards",d:"Pour vous deux",p:4,a:"Casserole",t:25,c:5,i:[["2 boîtes de pois chiches","Pois chiches (boîte 400 g)",2,"",E],["600 g de chou-fleur surgelé","Chou-fleur surgelé",600,"g",S],["800 g de tomates concassées","Tomates concassées",800,"g",E],["1 yaourt nature","Yaourts nature",1,"",R],["200 g d'épinards surgelés","Épinards surgelés",200,"g",S],["2 oignons","Oignons",2,"",F],["300 g de riz basmati","Riz basmati",300,"g",E],["Curry, cumin","Curry",0,"",P]],s:["Fais revenir les oignons avec le curry et le cumin.","Ajoute le chou-fleur surgelé et les tomates, 12 min.","Pois chiches et épinards, encore 5 min. Hors du feu, le yaourt pour l'onctuosité. Cuis le riz.","2 boîtes au frigo pour demain midi."],h:"Micro-ondes 2 min 30, remue à mi-temps."},
+qd:{n:"Quesadillas haricots rouges et fromage",d:"Pour vous deux",p:4,a:"Poêle",t:20,c:7,i:[["8 tortillas complètes","Tortillas complètes",8,"",E],["2 boîtes de haricots rouges","Haricots rouges (boîte 400 g)",2,"",E],["200 g d'emmental râpé","Emmental râpé",200,"g",R],["1 poivron rouge","Poivrons rouges",1,"",F],["1 oignon","Oignons",1,"",F],["1 salade","Salade",1,"",F],["Cumin, paprika","Cumin, paprika",0,"",P]],s:["Poivron et oignon en dés à la poêle 5 min, ajoute les haricots égouttés et les épices, écrase grossièrement.","Sur une tortilla : la garniture, du fromage, une 2e tortilla par-dessus.","Poêle sèche 2 min par face, coupe en 4. Avec la salade.","2 quesadillas au frigo pour demain midi."],h:"Airfryer 180 °C, 4 min pour qu'elles restent croustillantes (le micro-ondes les ramollit), ou poêle à sec."},
+gn:{n:"Gnocchis poêlés, épinards et parmesan",d:"Pour vous deux",p:2,a:"Poêle",t:15,c:3.5,i:[["500 g de gnocchis","Gnocchis",500,"g",R],["300 g d'épinards surgelés","Épinards surgelés",300,"g",S],["2 gousses d'ail","Ail (gousses)",2,"",F],["40 g de parmesan","Parmesan",40,"g",R],["Huile d'olive, poivre","Huile d'olive",0,"",P]],s:["Gnocchis à la poêle avec un filet d'huile, 8 min, jusqu'à ce qu'ils dorent.","Ajoute l'ail et les épinards, 5 min.","Parmesan et poivre au moment de servir."],h:"À manger tout de suite."},
+fr:{n:"Ce qu'il reste dans ton frigo",d:"Pour vous deux",p:2,a:"Comme vous voulez",t:10,c:0,i:[],s:["Finis ce qui traîne avant les courses : légumes à cuire, restes de riz, œufs.","Idée : tout dans une poêle avec des œufs, ou en tartines de pain complet."],h:"Finis ce qui reste du week-end avant les nouvelles courses."},
+ov:{n:"Overnight oats pomme-cannelle",d:"Pour vous deux",p:2,a:"Sans cuisson",t:5,c:1.3,i:[["100 g de flocons d'avoine","Flocons d'avoine",100,"g",E],["2 yaourts nature","Yaourts nature",2,"",R],["200 ml de lait","Lait",200,"ml",R],["1 pomme râpée","Pommes",1,"",F],["20 g de noix","Noix",20,"g",E],["Cannelle","Cannelle",0,"",P]],s:["La veille au soir, mélange tout et répartis dans 2 bocaux.","Frigo toute la nuit, c'est prêt au réveil."],h:"Se mange froid."}
+};
+// jours du plan : [midi, soir, mode midi, mode soir]  mode : c = cuire ce soir, r = 2e portion, b = batch, f = frigo
+const D0=new Date(2026,11,7);
+const DAYS=[0,1,2,3,4,7,8,9,10,11];
+const PLAN=[
+["fr","pr","f","c"],["pr","pc","r","c"],["pc","dl","r","c"],["dl","wr","r","c"],["wr","om","r","c"],
+["fr","pt","f","c"],["pt","sa","r","c"],["sa","cu","r","c"],["cu","qd","r","c"],["qd","gn","r","c"]];
+const BATCH={};
+const ENCAS=[["Tartine fromage frais et concombre","1 tranche de pain complet chacun, fromage frais, concombre, poivre."],["Yaourt nature, noix et cannelle","1 yaourt, 1 poignée de noix, cannelle. Un filet de miel si besoin."],["Carottes et houmous","2 carottes en bâtonnets, 3 c. à soupe d'houmous."],["Chocolat noir et amandes","2 carrés de chocolat 70 % et 10 amandes."],["Energy balls avoine-dattes","Mixe 100 g de dattes, 80 g d'avoine, 1 c. à soupe de beurre de cacahuète : 10 boules, 2 par jour, 1 semaine au frigo."],["Poire et noix","1 poire, 1 poignée de noix."],["Pois chiches grillés","1 boîte de pois chiches, paprika, airfryer 15 min à 200 °C. Se garde 3 jours en bocal."]];
+const ENCAS_COURSES=[["Pommes",4,"",F],["Fromage frais",1,"",R],["Concombre",1,"",F],["Yaourts nature",2,"",R],["Noix",100,"g",E],["Carottes",4,"",F],["Houmous",1,"",R],["Chocolat noir 70 %",1,"",E],["Amandes",50,"g",E],["Dattes",100,"g",E],["Flocons d'avoine",80,"g",E],["Poires",2,"",F],["Pois chiches (boîte 400 g)",1,"",E]];
+const BUDGET=250*12/52;
+const REGLES=["Au micro-ondes, pour la plupart des boîtes : boîte en verre, couvercle posé sans le fermer, 2 à 3 min, remue à mi-temps.","À l'airfryer, pour ce qui doit rester croustillant (poulet, tenders, quesadillas, wraps) : 180 °C, 3 à 5 min.","Sur les plaques si besoin : un fond d'eau, couvercle, feu moyen, 5 min.","C'est prêt quand c'est bien fumant jusqu'au milieu.","Un plat congelé : sors-le la veille au soir et mets-le au frigo, jamais sur le plan de travail.","On ne réchauffe qu'une seule fois. Au frigo, 4 à 5 jours maximum, même sous vide.","À emporter : réchauffe le matin et prends une boîte isotherme, ou réchauffe sur place s'il y a un micro-ondes."];
+const PHASES={r:"Règles : plats chauds et riches en fer, lentilles et épinards, une tisane chaude.",f:"Phase folliculaire (estimée) : l'énergie remonte, légumes croquants et protéines légères.",o:"Fin de l'ovulation : léger, beaucoup de légumes.",l:"Phase lutéale (estimée) : plats chauds et féculents complets pour caler."};
+const JS=["dim","lun","mar","mer","jeu","ven","sam"],JL=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],MO=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const st={get(k,d){try{const v=localStorage.getItem("mm-"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("mm-"+k,JSON.stringify(v))}catch(e){}}};
+const dateOf=i=>new Date(2026,11,7+DAYS[i]);const N=PLAN.length;
+const now=new Date();const T0=new Date(now.getFullYear(),now.getMonth(),now.getDate());const off=Math.round((T0-D0)/864e5);const todayIdx=DAYS.indexOf(off);
+const first=()=>{const k=DAYS.findIndex(x=>x>=off);return todayIdx>=0?todayIdx:k>=0?k:0};
+let sel=first(),mode="repas",week=sel>=5?1:0;
+const $=id=>document.getElementById(id);
+const ICON='<svg viewBox="0 0 24 24"><path d="M8 4c-1 2 1 3 0 5M12 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5"/><path d="M4 13h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/></svg>';
+function phase(i){
+  const c=st.get("cyc",{on:true,d:"2026-11-23",l:28});if(!c.on||!c.d)return"";
+  const [y,m,d]=c.d.split("-").map(Number);const j=((Math.round((dateOf(i)-new Date(y,m-1,d))/864e5))%c.l+c.l)%c.l+1;
+  const ov=c.l-14;return PHASES[j<=5?"r":j<ov-1?"f":j<=ov+1?"o":"l"];
+}
+function note(id,m){
+  const r=REC[id];
+  if(m==="c")return r.p>2?`${r.t} min, ${r.a}. 4 portions : 2 assiettes ce soir, 2 gamelles pour demain midi, une chacun.`:`${r.t} min, ${r.a}. Juste 2 assiettes : pas de gamelle, demain c'est le week-end.`;
+  if(m==="r")return"Avant : "+r.h;
+  if(m==="b")return"Sorti du batch cooking. "+r.h;
+  return r.h;
+}
+function meal(lab,id,m){
+  const r=REC[id],ttl=m==="r"?r.n.split(",")[0]+" (les boîtes d'hier)":r.n;
+  return`<div class="card"><div class="lab">${lab}</div><h3>${esc(ttl)}</h3>${r.d&&r.d!=="Pour vous deux"?`<span class="tag">${esc(r.d)}</span>`:""}<div class="note">${ICON}<span>${esc(note(id,m))}</span></div>${r.i.length?`<button class="lnk" data-r="${id}">Voir la recette ›</button>`:""}</div>`;
+}
+function renderDays(){
+  $("days").innerHTML=PLAN.map((_,i)=>{const d=dateOf(i);return`<button class="day${i===sel?" on":""}${i===todayIdx?" today":""}" data-d="${i}" aria-label="${JL[d.getDay()]} ${d.getDate()}"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`}).join("");
+  $("days").querySelector(".on")?.scrollIntoView({block:"nearest",inline:"center"});
+}
+function renderJour(){
+  const d=dateOf(sel),[mi,so,mm,ms]=PLAN[sel],ph=phase(sel);
+  const dd=Math.round((d-T0)/864e5);const title=dd===0?"Aujourd'hui":dd===1?"Demain":`${JL[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}`;
+  $("prev").style.visibility=sel>0?"visible":"hidden";$("next").style.visibility=sel<N-1?"visible":"hidden";
+  let h=`<h2>${title}</h2>`+(ph?`<p class="sub">${esc(ph)}</p>`:`<p class="sub">${JL[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}</p>`);
+  if(BATCH[sel])h+=`<div class="card" style="background:var(--card2)"><div class="lab">Batch cooking</div><div>${esc(BATCH[sel])}</div></div>`;
+  h+=meal("Ce soir",so,ms);
+  if(mm==="r")h+=`<p class="pdj">Ce midi, chacun sa gamelle d'hier soir : ${esc(REC[mi].n.split(",")[0].toLowerCase())}. ${esc(REC[mi].h)}</p>`;
+  $("jour").innerHTML=h;
+}
+function render(){renderDays();renderJour()}
+function openRec(id){
+  const r=REC[id];
+  $("pan").innerHTML=`<div class="lab">${esc(r.a)}</div><h2>${esc(r.n)}</h2><p class="small">${r.d?esc(r.d)+" · ":""}${r.p} portion${r.p>1?"s":""} · ${esc(r.a)} · ${r.t} min${r.c?` · environ ${r.c.toFixed(2).replace(".",",")} €`:""}</p>`+
+  (r.i.length?`<div class="lab">Ingrédients</div><ul class="ing">${r.i.map(x=>`<li>${esc(x[0])}</li>`).join("")}</ul>`:"")+
+  `<div class="lab">Étapes</div><ol class="st">${r.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><div class="box"><div class="lab">Pour réchauffer</div>${esc(r.h)}</div>`;
+  $("sheet").classList.add("open");$("x").focus();
+}
+function closeRec(){$("sheet").classList.remove("open")}
+function cooked(w){
+  const ids=[];PLAN.slice(w*5,w*5+5).forEach(p=>{if(p[3]==="c")ids.push(p[1])});
+  // les batchs de la semaine
+  return ids;
+}
+function renderCourses(){
+  const ids=cooked(week),agg=new Map();let cost=0;
+  const add=(k,q,u,ray)=>{if(!k)return;const key=k+"|"+u;const o=agg.get(key)||{k,q:0,u,ray};o.q+=q;agg.set(key,o)};
+  ids.forEach(id=>{const r=REC[id];cost+=r.c;r.i.forEach(x=>add(x[1],x[2],x[3],x[4]))});
+  const done=st.get("courses"+week,{}),rays=[F,B,R,S,E,P];
+  const fmt=o=>{if(!o.q)return"";if(o.u==="g"&&o.q>=1000)return(o.q/1000).toString().replace(".",",")+" kg";if(o.u==="ml"&&o.q>=1000)return(o.q/1000).toString().replace(".",",")+" l";return(Math.ceil(o.q*2)/2).toString().replace(".",",")+(o.u?" "+o.u:"")};
+  let h=`<div class="card"><div class="tot"><span>Budget estimé de la semaine ${week+1}<br><span class="small">du lundi ${week?"14 au vendredi 18":"7 au vendredi 11"} décembre, prix Leclerc estimés (marque Repère)</span></span><b>${Math.round(cost)} €</b></div><div class="bar"><i style="width:${Math.min(100,cost/BUDGET*100).toFixed(1)}%"></i></div><div class="small" style="margin-top:8px">Sur ${Math.round(BUDGET)} € par semaine (250 € par mois), il reste environ ${Math.max(0,Math.round(BUDGET-cost))} € pour les petits-déj, les goûters et le week-end, qui ne sont pas prévus ici.</div><div class="small" style="margin-top:8px">${ids.length} dîners pour vous deux, gamelles du lendemain midi comprises. Une seule liste, une seule fois chez Leclerc.</div></div>`;
+  rays.forEach(ray=>{
+    const its=[...agg.values()].filter(o=>o.ray===ray).sort((a,b)=>a.k.localeCompare(b.k,"fr"));if(!its.length)return;
+    h+=`<div class="ray">${ray}</div>`+its.map(o=>{const key=o.k+"|"+o.u,ok=!!done[key];return`<label class="it${ok?" ok":""}"><input type="checkbox" data-c="${esc(key)}"${ok?" checked":""}><span>${esc(o.k)}</span><em>${esc(fmt(o))}</em></label>`}).join("");
+  });
+  h+=`<p class="small" style="margin-top:18px">Coche au fur et à mesure dans le magasin, c'est gardé sur cet appareil.</p>`;
+  $("courses").innerHTML=h;
+}
+function renderRecettes(){
+  const uses={};PLAN.forEach((p,i)=>{[0,1].forEach(k=>{const id=p[k];(uses[id]=uses[id]||[]).push(i)})});
+  $("recettes").innerHTML=Object.keys(REC).filter(id=>id!=="fr"&&id!=="ov").map(id=>{const r=REC[id];const u=uses[id]||[];const when=id==="ov"?"Tous les matins":u.map(i=>JS[dateOf(i).getDay()]+" "+dateOf(i).getDate()).filter((v,j,a)=>a.indexOf(v)===j).join(", ");
+    return`<button class="card rc" data-r="${id}"><span><span class="lab">${esc(r.a)} · ${r.t} min${r.b?" · batch":""}</span><h3>${esc(r.n)}</h3><span class="m">${esc(when)}</span></span><i>›</i></button>`}).join("");
+}
+function renderChauffe(){
+  $("regles").innerHTML=REGLES.map(x=>`<li>${esc(x)}</li>`).join("");
+  $("parplat").innerHTML=["pr","pc","dl","wr","pt","sa","cu","qd"].map(id=>`<li><span><b>${esc(REC[id].n.split(",")[0])}</b> : ${esc(REC[id].h)}</span></li>`).join("");
+}
+function initReglages(){
+  const c=st.get("cyc",{on:true,d:"2026-11-23",l:28});$("cyc-on").checked=c.on;$("cyc-d").value=c.d;$("cyc-l").value=c.l;
+  const save=()=>{const l=Math.min(40,Math.max(21,parseInt($("cyc-l").value)||28));st.set("cyc",{on:$("cyc-on").checked,d:$("cyc-d").value,l});renderJour()};
+  ["cyc-on","cyc-d","cyc-l"].forEach(id=>$(id).addEventListener("change",save));
+}
+function show(v){
+  document.querySelectorAll(".app>section").forEach(s=>s.classList.toggle("hid",s.id!=="v-"+v));
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  if(v==="courses")renderCourses();if(v==="menus")render();window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-d],[data-r],[data-v]");if(!t)return;
+  if(t.dataset.d!=null){sel=+t.dataset.d;render()}else if(t.dataset.r)openRec(t.dataset.r);else if(t.dataset.v)show(t.dataset.v);
+});
+$("courses").addEventListener("change",e=>{const k=e.target.dataset.c;if(!k)return;const d=st.get("courses"+week,{});d[k]=e.target.checked;st.set("courses"+week,d);e.target.closest(".it").classList.toggle("ok",e.target.checked)});
+$("prev").onclick=()=>{if(sel>0){sel--;render()}};$("next").onclick=()=>{if(sel<N-1){sel++;render()}};
+$("mid").onclick=()=>{sel=first();render()};
+$("w1").onclick=()=>{week=0;$("w1").classList.add("on");$("w2").classList.remove("on");renderCourses()};
+$("w2").onclick=()=>{week=1;$("w2").classList.add("on");$("w1").classList.remove("on");renderCourses()};
+if(week){$("w2").classList.add("on");$("w1").classList.remove("on")}
+$("x").onclick=closeRec;$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeRec()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeRec();if($("sheet").classList.contains("open")||document.getElementById("v-menus").classList.contains("hid"))return;if(e.key==="ArrowLeft"&&sel>0){sel--;render()}if(e.key==="ArrowRight"&&sel<N-1){sel++;render()}});
+initReglages();renderRecettes();renderChauffe();render();
+if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body>
+</html>
