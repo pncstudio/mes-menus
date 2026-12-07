@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mes menus</title>
-<meta name="claude:search" content="Appli de menus pour deux qui planifie les dîners du lundi au vendredi sur deux semaines, les restes devenant les gamelles du lendemain midi. On peut changer un plat, ajouter ses recettes et ses articles de courses, et partager ses changements par un code, avec les recettes, la liste de courses par semaine et les règles pour réchauffer. Menus anti-inflammatoires et petit budget, avec une phase du cycle estimée pour chaque jour. Interface rose pastel et bleue, façon appli mobile.">
+<meta name="claude:search" content="Appli de menus pour deux qui planifie les dîners du lundi au vendredi sur deux semaines, les restes devenant les gamelles du lendemain midi. On peut changer un plat, ajouter ses recettes et ses articles de courses, et partager ses changements par un code, avec les recettes, la liste de courses par semaine et des idées de collations sucrées et saines. Menus anti-inflammatoires et petit budget, avec une phase du cycle estimée pour chaque jour. Interface rose pastel et bleue, façon appli mobile.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -83,6 +83,7 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
 .it span{flex:1}
 .it em{font-style:normal;color:var(--mute);white-space:nowrap}
 .it.ok span{text-decoration:line-through;color:var(--mute)}
+.cg{font-size:20px;margin:22px 4px 10px}
 .rl{list-style:none;padding:0;margin:0}
 .rl li{display:flex;gap:12px;padding:10px 0}
 .rl li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-top:9px}
@@ -149,10 +150,10 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
     <p class="sub">Toutes les recettes : celles de l'appli et les vôtres. Les semaines se remplissent toutes seules avec, en évitant ce que vous n'avez pas aimé. Touche une recette pour l'ouvrir.</p>
     <div id="recettes"></div>
   </section>
-  <section id="v-chauffe" class="hid">
-    <div class="top"><h1>Réchauffer</h1></div>
-    <div class="card"><h3>Les règles pour réchauffer</h3><ul class="rl" id="regles"></ul></div>
-    <div class="card"><h3>Selon le plat</h3><ul class="rl" id="parplat"></ul></div>
+  <section id="v-collation" class="hid">
+    <div class="top"><h1>Collations</h1></div>
+    <p class="sub">Du sucré gourmand mais sain, pour le dessert ou le goûter. Sans fruits secs, sans sucre ajouté ou presque.</p>
+    <div id="collations"></div>
   </section>
   <section id="v-reglages" class="hid">
     <div class="top"><h1>Réglages</h1></div>
@@ -199,7 +200,7 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
   <button data-v="menus" class="on"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Menus</button>
   <button data-v="courses"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.5 11h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Courses</button>
   <button data-v="recettes"><svg viewBox="0 0 24 24"><path d="M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h10M10 8h5M10 11h5"/></svg>Recettes</button>
-  <button data-v="chauffe"><svg viewBox="0 0 24 24"><path d="M8 4c-1 2 1 3 0 5M12 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5"/><path d="M4 13h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/></svg>Réchauffer</button>
+  <button data-v="collation"><svg viewBox="0 0 24 24"><path d="M12 7c-1.5-1.5-4-2-6-.5S3.5 12 5 16s4 5 7 4c3 1 5.5 0 7-4s1-8-1-9.5-4.5-1-6 .5z"/><path d="M12 7c0-2 1-3.5 3-4"/></svg>Collations</button>
   <button data-v="reglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Réglages</button>
 </div></nav>
 
@@ -230,7 +231,20 @@ tb:{g:"energie",n:"Taboulé de pois chiches, concombre et feta",d:"Pour vous deu
 gb:{n:"Galettes de sarrasin œuf-fromage",d:"Viande : jambon · Végé : champignons",p:2,a:"Poêle",t:15,c:5,i:[["4 galettes de sarrasin","Galettes de sarrasin",4,"",R],["4 œufs","Œufs",4,"",R],["100 g d'emmental râpé","Emmental râpé",100,"g",R],["2 tranches de jambon (part viande)","Jambon",2,"",B],["250 g de champignons (part végé)","Champignons",250,"g",F],["1 salade","Salade",1,"",F]],s:["Champignons émincés à la poêle 6 min, réserve.","Galette dans la poêle chaude, fromage, un œuf au centre, jambon ou champignons autour.","Replie les bords quand le blanc est pris, 3 à 4 min. Avec la salade."],h:"À manger tout de suite."},
 ov:{n:"Overnight oats pomme-cannelle",d:"Pour vous deux",p:2,a:"Sans cuisson",t:5,c:1.3,i:[["100 g de flocons d'avoine","Flocons d'avoine",100,"g",E],["2 yaourts nature","Yaourts nature",2,"",R],["200 ml de lait","Lait",200,"ml",R],["1 pomme râpée","Pommes",1,"",F],["Cannelle","Cannelle",0,"",P]],s:["La veille au soir, mélange tout et répartis dans 2 bocaux.","Frigo toute la nuit, c'est prêt au réveil."],h:"Se mange froid."}
 };
-const REGLES=["Au micro-ondes, pour la plupart des boîtes : boîte en verre, couvercle posé sans le fermer, 2 à 3 min, remue à mi-temps.","À l'airfryer, pour ce qui doit rester croustillant (poulet, tenders, quesadillas, wraps) : 180 °C, 3 à 5 min.","Sur les plaques si besoin : un fond d'eau, couvercle, feu moyen, 5 min.","C'est prêt quand c'est bien fumant jusqu'au milieu.","Un plat congelé : sors-le la veille au soir et mets-le au frigo, jamais sur le plan de travail.","On ne réchauffe qu'une seule fois. Au frigo, 4 à 5 jours maximum, même sous vide.","À emporter : réchauffe le matin et prends une boîte isotherme, ou réchauffe sur place s'il y a un micro-ondes."];
+const COLL=[
+{g:"Dessert",n:"Yaourt grec, fruits rouges et chocolat noir râpé",t:3,h:"Fruits rouges surgelés passés 1 min au micro-ondes, sur le yaourt, avec un carré de chocolat noir râpé par-dessus.",a:["Yaourt grec","Fruits rouges surgelés","Chocolat noir 70 %"]},
+{g:"Dessert",n:"Pommes rôties à la cannelle et fromage blanc",t:12,h:"Pommes en quartiers, cannelle, 12 min à l'airfryer à 180 °C. Servies tièdes sur du fromage blanc.",a:["Pommes","Fromage blanc"]},
+{g:"Dessert",n:"Banane rôtie au chocolat",t:8,h:"Banane fendue dans la longueur, 2 carrés de chocolat noir dedans, 8 min à l'airfryer à 180 °C.",a:["Bananes","Chocolat noir 70 %"]},
+{g:"Dessert",n:"Mousse express skyr-cacao",t:3,h:"Un skyr, 1 c. à café de cacao non sucré et 1 c. à café de miel, bien fouetté. Encore meilleur après 10 min au frigo.",a:["Skyr nature","Cacao en poudre non sucré","Miel"]},
+{g:"Dessert",n:"Clémentines au chocolat fondu",t:5,h:"Quartiers de clémentine trempés à moitié dans du chocolat noir fondu au micro-ondes, 10 min au frigo.",a:["Clémentines","Chocolat noir 70 %"]},
+{g:"Dessert",n:"Poire pochée à la vanille",t:6,h:"Poire coupée en deux, un fond d'eau et un peu de sucre vanillé, 4 min au micro-ondes, couvercle posé. Avec un yaourt.",a:["Poires","Sucre vanillé"]},
+{g:"Goûter",n:"Mug cake banane-avoine-chocolat",t:4,h:"Dans un mug : 1 banane écrasée, 1 œuf, 4 c. à soupe de flocons d'avoine, 2 carrés de chocolat. 1 min 30 au micro-ondes.",a:["Bananes","Œufs","Flocons d'avoine","Chocolat noir 70 %"]},
+{g:"Goûter",n:"Pancakes banane (à faire le dimanche)",t:15,h:"2 bananes écrasées, 2 œufs, 4 c. à soupe de flocons d'avoine, à la poêle. Ils se gardent 4 jours au frigo et se réchauffent au grille-pain.",a:["Bananes","Œufs","Flocons d'avoine"]},
+{g:"Goûter",n:"Tartine ricotta, miel et pomme",t:4,h:"Pain complet grillé, ricotta, fines tranches de pomme, un filet de miel et de la cannelle.",a:["Pain complet","Ricotta","Pommes","Miel"]},
+{g:"Goûter",n:"Galettes de riz au chocolat noir et banane",t:2,h:"Une galette de riz nappée de chocolat noir, quelques rondelles de banane dessus.",a:["Galettes de riz au chocolat noir","Bananes"]},
+{g:"Goûter",n:"Smoothie banane-fruits rouges",t:4,h:"1 banane, une poignée de fruits rouges surgelés, 25 cl de lait, au blender (ou au mixeur plongeant).",a:["Bananes","Fruits rouges surgelés","Lait"]},
+{g:"Goûter",n:"Compote et 2 carrés de chocolat",t:1,h:"Une gourde de compote sans sucres ajoutés et 2 carrés de chocolat noir : le goûter sans rien faire, à glisser dans le sac.",a:["Compotes sans sucres ajoutés (gourdes)","Chocolat noir 70 %"]},
+];
 const PHASES={r:"Règles : plats chauds et riches en fer, lentilles et épinards, une tisane chaude.",f:"Phase folliculaire (estimée) : l'énergie remonte, légumes croquants et protéines légères.",o:"Fin de l'ovulation : léger, beaucoup de légumes.",l:"Phase lutéale (estimée) : plats chauds et féculents complets pour caler."};
 const BUDGET_MOIS=250,BUDGET=BUDGET_MOIS*12/52,CIBLE=45;
 const SYNC_URL="https://mes-menus-sync.billowing-math-c8b4.workers.dev";
@@ -445,10 +459,8 @@ function renderRecettes(){
   $("recettes").innerHTML=`<button class="btn pri" data-act="nouvelle" style="margin-bottom:14px">+ Ajouter une recette</button>`+Object.keys(all).map(id=>{const r=all[id];const u=uses[id]||[];const when=u.length?u.map(d=>JS[d.getDay()]+" "+d.getDate()).join(", "):"Pas prévue ces 3 semaines";
     return`<button class="card rc" data-r="${esc(id)}"><span><span class="lab">${recs()[id]?"Votre recette · ":""}${nt[id]===1?"Aimé · ":nt[id]===-1?"Pas aimé · ":""}${esc(r.a)} · ${r.t} min</span><h3>${esc(r.n)}</h3><span class="m">${esc(when)}</span></span><i>›</i></button>`}).join("");
 }
-function renderChauffe(){
-  $("regles").innerHTML=REGLES.map(x=>`<li>${esc(x)}</li>`).join("");
-  const ids=[...new Set(STRIP.map(d=>dinner(d)))].filter(id=>id!=="-"&&RC(id).h&&id!=="fr");
-  $("parplat").innerHTML=ids.map(id=>`<li><span><b>${esc(RC(id).n.split(",")[0])}</b> : ${esc(RC(id).h)}</span></li>`).join("");
+function renderCollations(){
+  $("collations").innerHTML=["Dessert","Goûter"].map(g=>`<h2 class="cg">${g==="Dessert"?"Pour le dessert":"Pour le goûter"}</h2>`+COLL.map((c,i)=>c.g!==g?"":`<div class="card"><div class="lab">${c.t} min</div><h3>${esc(c.n)}</h3><p class="small">${esc(c.h)}</p><div class="btns"><button class="lnk" data-act="coll-add" data-i="${i}">+ Ajouter aux courses</button><span class="small" id="coll-${i}"></span></div></div>`).join("")).join("");
 }
 function initReglages(){
   const c=st.get("cyc",{on:true,d:"2026-11-30",l:28});$("cyc-on").checked=c.on;$("cyc-d").value=c.d;$("cyc-l").value=c.l;
@@ -480,11 +492,11 @@ function renderSync(){
   box.innerHTML=s?`<p class="small">Ce téléphone est relié au foyer. Tout changement arrive sur l'autre téléphone en quelques secondes.</p><div class="f"><label class="small" for="sync-key">Code du foyer, à coller sur l'autre téléphone</label><input id="sync-key" readonly value="${esc(s.key)}"></div><div class="btns"><button class="btn" data-act="copier-cle">Copier le code</button><button class="btn" data-act="sync-off">Délier ce téléphone</button></div><p class="small" id="sync-msg" aria-live="polite"></p>`
   :`<p class="small">Reliez vos deux téléphones une fois : ensuite, recettes, plats changés, notes, articles, tickets et cycle sont partagés tout seuls.</p><div class="btns"><button class="btn pri" data-act="sync-new">Créer le code du foyer</button></div><div class="f" style="margin-top:12px"><label for="sync-join">Ou coller le code reçu de l'autre téléphone</label><input id="sync-join" autocomplete="off" placeholder="24 lettres et chiffres"></div><div class="btns"><button class="btn" data-act="sync-join">Relier ce téléphone</button></div><p class="small" id="sync-msg" aria-live="polite"></p>`;
 }
-function refresh(){initReglages();renderRecettes();renderChauffe();render();if(!$("v-courses").classList.contains("hid"))renderCourses()}
+function refresh(){initReglages();renderRecettes();renderCollations();render();if(!$("v-courses").classList.contains("hid"))renderCourses()}
 function show(v){
   document.querySelectorAll(".app>section").forEach(s=>s.classList.toggle("hid",s.id!=="v-"+v));
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  if(v==="courses"){renderWeeks();renderCourses()}if(v==="menus")render();if(v==="recettes")renderRecettes();if(v==="chauffe")renderChauffe();window.scrollTo(0,0);
+  if(v==="courses"){renderWeeks();renderCourses()}if(v==="menus")render();if(v==="recettes")renderRecettes();if(v==="collation")renderCollations();window.scrollTo(0,0);
 }
 function setPlan(id){const d=STRIP[sel],k=dkey(d),p=plan(),u=st.get("decal",{});if(u[k]){delete u[k];st.set("decal",u)}if(id==null||id===baseDinner(d))delete p[k];else p[k]=id;st.set("plan",p);closeRec();render();renderRecettes()}
 document.addEventListener("click",async e=>{
@@ -500,6 +512,7 @@ document.addEventListener("click",async e=>{
   else{const a=t.dataset.act;
     if(a==="changer")openChanger();
     else if(a==="dehors")openDehors();
+    else if(a==="coll-add"){const i=+t.dataset.i,k="articles:"+ymd(monday(W_NOW)),l=st.get(k,[]);COLL[i].a.forEach(x=>{if(!l.includes(x))l.push(x)});st.set(k,l);$("coll-"+i).textContent="Ajouté aux courses de cette semaine";renderCourses()}
     else if(a==="annuler-dehors")annulerDehors();
     else if(a==="fait"||a==="run"){const n=a==="fait"?"faits":"run",o=st.get(n,{}),k=dkey(STRIP[sel]);if(o[k])delete o[k];else o[k]=true;st.set(n,o);render()}
     else if(a==="reset")setPlan(null);
@@ -528,7 +541,7 @@ $("mid").onclick=()=>{sel=Math.max(0,STRIP.findIndex(d=>d>=T0));render()};
 $("x").onclick=closeRec;$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeRec()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeRec();if($("sheet").classList.contains("open")||$("v-menus").classList.contains("hid")||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==="ArrowLeft"&&sel>0){sel--;render()}if(e.key==="ArrowRight"&&sel<N-1){sel++;render()}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull()});
-initReglages();renderRecettes();renderChauffe();render();pull();
+initReglages();renderRecettes();renderCollations();render();pull();
 if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 }
 </script>
