@@ -152,7 +152,7 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
   </section>
   <section id="v-collation" class="hid">
     <div class="top"><h1>Collations</h1></div>
-    <p class="sub">Du sucré gourmand mais sain, pour le dessert ou le goûter. Sans fruits secs, sans sucre ajouté ou presque.</p>
+    <p class="sub">Du sucré gourmand mais sain, pour le dessert ou le goûter. Sans fruits secs ni miel, sans sucre ajouté ou presque.</p>
     <div id="collations"></div>
   </section>
   <section id="v-reglages" class="hid">
@@ -185,7 +185,7 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
         <li>Pour 2 : une personne flexitarienne (poisson, œufs, pois chiches, lentilles, substituts de viande comme les tenders veggie Happyvore ; pas de viande, pas de tofu) et une qui mange de tout. Dans les plats avec viande, la part végé est cuite en même temps.</li>
         <li>Budget : 250 € par mois, soit environ 58 € de courses par semaine.</li>
         <li>Chaque semaine : un plat plaisir (réconfortant) et un plat énergie, placé de préférence un soir de sport.</li>
-        <li>Pas de sucré-salé ni de gingembre : les plats salés n'ont ni fruit, ni coco, ni patate douce, ni courge sucrée. Et aussi : pas de navet, pas de fruits secs, pas de cœurs de palmier. Le sucré reste au petit-déj et au goûter.</li>
+        <li>Pas de sucré-salé ni de gingembre : les plats salés n'ont ni fruit, ni coco, ni patate douce, ni courge sucrée. Et aussi : pas de navet, pas de fruits secs, pas de cœurs de palmier, pas de miel. Le sucré reste au petit-déj et au goûter.</li>
         <li>Anti-inflammatoire : légumes à chaque repas, céréales complètes, légumineuses, poisson, curcuma, cumin, huile d'olive ; peu de sucre, de charcuterie et de plats industriels.</li>
         <li>Petit budget : produits de base, surgelés nature, boîtes de légumineuses, environ 2 € la portion.</li>
         <li>Seulement les dîners, du lundi au vendredi, des plats simples de 25 minutes maximum. On cuisine 4 portions : 2 pour le dîner, 2 gamelles pour le lendemain midi (une chacun). Le vendredi soir, juste 2 assiettes.</li>
@@ -235,12 +235,12 @@ const COLL=[
 {g:"Dessert",n:"Yaourt grec, fruits rouges et chocolat noir râpé",t:3,h:"Fruits rouges surgelés passés 1 min au micro-ondes, sur le yaourt, avec un carré de chocolat noir râpé par-dessus.",a:["Yaourt grec","Fruits rouges surgelés","Chocolat noir 70 %"]},
 {g:"Dessert",n:"Pommes rôties à la cannelle et fromage blanc",t:12,h:"Pommes en quartiers, cannelle, 12 min à l'airfryer à 180 °C. Servies tièdes sur du fromage blanc.",a:["Pommes","Fromage blanc"]},
 {g:"Dessert",n:"Banane rôtie au chocolat",t:8,h:"Banane fendue dans la longueur, 2 carrés de chocolat noir dedans, 8 min à l'airfryer à 180 °C.",a:["Bananes","Chocolat noir 70 %"]},
-{g:"Dessert",n:"Mousse express skyr-cacao",t:3,h:"Un skyr, 1 c. à café de cacao non sucré et 1 c. à café de miel, bien fouetté. Encore meilleur après 10 min au frigo.",a:["Skyr nature","Cacao en poudre non sucré","Miel"]},
+{g:"Dessert",n:"Mousse express skyr-cacao-banane",t:3,h:"Un skyr, 1 c. à café de cacao non sucré et une demi-banane bien mûre écrasée, fouettés ensemble. Encore meilleur après 10 min au frigo.",a:["Skyr nature","Cacao en poudre non sucré","Bananes"]},
 {g:"Dessert",n:"Clémentines au chocolat fondu",t:5,h:"Quartiers de clémentine trempés à moitié dans du chocolat noir fondu au micro-ondes, 10 min au frigo.",a:["Clémentines","Chocolat noir 70 %"]},
 {g:"Dessert",n:"Poire pochée à la vanille",t:6,h:"Poire coupée en deux, un fond d'eau et un peu de sucre vanillé, 4 min au micro-ondes, couvercle posé. Avec un yaourt.",a:["Poires","Sucre vanillé"]},
 {g:"Goûter",n:"Mug cake banane-avoine-chocolat",t:4,h:"Dans un mug : 1 banane écrasée, 1 œuf, 4 c. à soupe de flocons d'avoine, 2 carrés de chocolat. 1 min 30 au micro-ondes.",a:["Bananes","Œufs","Flocons d'avoine","Chocolat noir 70 %"]},
 {g:"Goûter",n:"Pancakes banane (à faire le dimanche)",t:15,h:"2 bananes écrasées, 2 œufs, 4 c. à soupe de flocons d'avoine, à la poêle. Ils se gardent 4 jours au frigo et se réchauffent au grille-pain.",a:["Bananes","Œufs","Flocons d'avoine"]},
-{g:"Goûter",n:"Tartine ricotta, miel et pomme",t:4,h:"Pain complet grillé, ricotta, fines tranches de pomme, un filet de miel et de la cannelle.",a:["Pain complet","Ricotta","Pommes","Miel"]},
+{g:"Goûter",n:"Tartine ricotta, pomme et cannelle",t:4,h:"Pain complet grillé, ricotta, fines tranches de pomme, un filet de sirop d'érable et de la cannelle.",a:["Pain complet","Ricotta","Pommes","Sirop d'érable"]},
 {g:"Goûter",n:"Galettes de riz au chocolat noir et banane",t:2,h:"Une galette de riz nappée de chocolat noir, quelques rondelles de banane dessus.",a:["Galettes de riz au chocolat noir","Bananes"]},
 {g:"Goûter",n:"Smoothie banane-fruits rouges",t:4,h:"1 banane, une poignée de fruits rouges surgelés, 25 cl de lait, au blender (ou au mixeur plongeant).",a:["Bananes","Fruits rouges surgelés","Lait"]},
 {g:"Goûter",n:"Compote et 2 carrés de chocolat",t:1,h:"Une gourde de compote sans sucres ajoutés et 2 carrés de chocolat noir : le goûter sans rien faire, à glisser dans le sac.",a:["Compotes sans sucres ajoutés (gourdes)","Chocolat noir 70 %"]},
