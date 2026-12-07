@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Mes menus">
-<meta name="theme-color" content="#1b1219">
+<meta name="theme-color" content="#fbe3ec">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mes menus</title>
-<meta name="claude:search" content="Appli de menus pour deux qui planifie les dîners du lundi au vendredi sur deux semaines, les restes devenant les gamelles du lendemain midi. On peut changer un plat, ajouter ses recettes et ses articles de courses, et partager ses changements par un code, avec les recettes, la liste de courses par semaine et les règles pour réchauffer. Menus anti-inflammatoires et petit budget, avec une phase du cycle estimée pour chaque jour. Interface sombre prune et corail, façon appli mobile.">
+<meta name="claude:search" content="Appli de menus pour deux qui planifie les dîners du lundi au vendredi sur deux semaines, les restes devenant les gamelles du lendemain midi. On peut changer un plat, ajouter ses recettes et ses articles de courses, et partager ses changements par un code, avec les recettes, la liste de courses par semaine et les règles pour réchauffer. Menus anti-inflammatoires et petit budget, avec une phase du cycle estimée pour chaque jour. Interface rose pastel et bleue, façon appli mobile.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, une appli perso qu'on ouvre en cuisine
    IDEA le carnet de batch cooking : un jour = midi + soir, la 2e portion du soir devient le midi
    PICTURE la journée choisie, cartes Midi / Soir en grand sous la frise des jours
-   COLOUR fond prune-noir, cartes prune, accent corail, texte rose très pâle
+   COLOUR fond rose pastel, cartes blanches, bleu pervenche pour l'action, bleu nuit pour le texte
    TYPE Outfit 700 titres + Outfit 400 texte
    LAYOUT une colonne d'appli centrée (560px), barre d'onglets en bas ; même chose sur téléphone */
-:root{color-scheme:dark;--bg:#1b1219;--card:#2a1e29;--card2:#33253a;--line:#3f2f40;--ink:#f6eef2;--mute:#bba9b6;--acc:#f2665a;--acc2:#ff8a7a}
+:root{color-scheme:light;--bg:#fbe3ec;--card:#ffffff;--card2:#fdf0f5;--line:#f2cfdd;--ink:#22304f;--mute:#69718f;--acc:#5b7fd6;--acc2:#3e60bd;--bleu:#dce8fc;--rose:#f3a6c0}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
@@ -36,11 +36,11 @@ h2{font-size:26px;line-height:1.1;letter-spacing:-.01em;margin:0 0 4px;font-weig
 .seg button.on{background:var(--ink);color:var(--bg);font-weight:600}
 .days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:none}
 .days::-webkit-scrollbar{display:none}
-.day{flex:none;scroll-snap-align:start;width:56px;height:68px;border-radius:18px;border:1.5px solid var(--line);background:none;display:grid;place-content:center;text-align:center;line-height:1.1}
+.day{flex:none;background:var(--card)!important;scroll-snap-align:start;width:56px;height:68px;border-radius:18px;border:1.5px solid var(--line);background:none;display:grid;place-content:center;text-align:center;line-height:1.1}
 .day small{font-size:13px;color:var(--mute)}
 .day b{font-size:22px;font-weight:600}
-.day.today{border-color:var(--acc)}
-.day.on{background:var(--acc);border-color:var(--acc)}
+.day.today{border-color:var(--rose);border-width:2px}
+.day.on{background:var(--acc)!important;border-color:var(--acc);color:#fff}
 .day.on small{color:#fff}
 .nav{display:flex;justify-content:space-between;align-items:center;margin:10px 0 18px;min-height:44px}
 .nav button{border:0;background:none;color:var(--mute);padding:10px 4px;min-height:44px}
@@ -49,13 +49,13 @@ h2{font-size:26px;line-height:1.1;letter-spacing:-.01em;margin:0 0 4px;font-weig
 .card{background:var(--card);border-radius:22px;padding:18px 20px;margin-bottom:14px}
 .lab{color:var(--acc2);font-size:14px;font-weight:500}
 .card h3{font-size:20px;line-height:1.25;margin:2px 0 12px;font-weight:600}
-.note{display:flex;gap:12px;border-top:1px solid var(--line);padding-top:12px;color:#e3d6de}
+.note{display:flex;gap:12px;border-top:1px solid var(--line);padding-top:12px;color:var(--ink)}
 .note svg{flex:none;width:22px;height:22px;stroke:var(--mute);fill:none;stroke-width:1.6;margin-top:1px}
 .lnk{border:0;background:none;color:var(--acc2);font-weight:500;padding:10px 0 0;min-height:36px}
 .pdj{color:var(--mute);font-size:15px;margin:6px 4px 0}
 .pdj button{border:0;background:none;color:var(--acc2);text-decoration:underline;padding:4px 0}
-.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--card2);color:var(--mute);margin:0 6px 6px 0}
-.sheet{position:fixed;inset:0;background:rgb(10 5 10/.7);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--bleu);color:var(--acc2);margin:0 6px 6px 0}
+.sheet{position:fixed;inset:0;background:rgb(34 48 79/.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
 .sheet.open{display:flex}
 .pan{background:var(--card);width:100%;max-width:560px;max-height:88%;overflow:auto;border-radius:26px 26px 0 0;padding:22px 22px 40px;position:relative}
 .x{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--acc);background:var(--card);font-size:20px}
@@ -83,10 +83,10 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
 .rc .m{color:var(--mute);font-size:14px}
 .rc i{font-style:normal;color:var(--acc2);font-size:22px}
 .f{display:grid;gap:6px;margin-bottom:16px}
-.f input[type=date],.f input[type=number]{font:inherit;font-size:16px;background:var(--card2);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;color-scheme:dark}
+.f input[type=date],.f input[type=number]{font:inherit;font-size:16px;background:var(--card2);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;color-scheme:light}
 .sw{display:flex;align-items:center;gap:12px;min-height:44px}
 .sw input{width:22px;height:22px;accent-color:var(--acc)}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:rgb(27 18 25/.96);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:rgb(255 255 255/.94);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
 .tabs div{display:flex;width:100%;max-width:560px}
 .tabs button{flex:1;border:0;background:none;color:var(--mute);font-size:13px;display:grid;justify-items:center;gap:2px;padding:6px 0;min-height:52px}
 .tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7}
@@ -106,6 +106,18 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
 .it label{flex:1;cursor:pointer}
 .it.ok label{text-decoration:line-through;color:var(--mute)}
 .del{border:0;background:none;color:var(--mute);font-size:22px;width:44px;height:44px;flex:none}
+.avis{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.avis .small{flex:1}
+.pouce{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center}
+.pouce svg{width:22px;height:22px;fill:none;stroke:var(--mute);stroke-width:1.7;stroke-linejoin:round}
+.pouce.on{background:var(--acc);border-color:var(--acc)}
+.pouce.on svg{stroke:#fff}
+.mois{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:grid;gap:8px}
+.bar{display:flex}
+.bar s{display:block;height:100%;background:var(--bleu)}
+.day.lundi{margin-left:10px}
+.wsel{margin:0 0 14px}
+.wsel button{flex:1}
 .hid{display:none}
 .small{font-size:14px;color:var(--mute)}
 @media(prefers-reduced-motion:no-preference){.sheet.open .pan{animation:up .25s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
@@ -120,12 +132,13 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
     <div id="jour"></div>
   </section>
   <section id="v-courses" class="hid">
-    <div class="top"><h1>Courses</h1><div class="seg"><button id="w1" class="on">Sem. 1</button><button id="w2">Sem. 2</button></div></div>
+    <div class="top"><h1>Courses</h1></div>
+    <div class="seg wsel" id="wsel"></div>
     <div id="courses"></div>
   </section>
   <section id="v-recettes" class="hid">
     <div class="top"><h1>Recettes</h1></div>
-    <p class="sub">Les dîners du lundi au vendredi, jusqu'au 18 décembre, et vos recettes à vous. Touche une recette pour l'ouvrir.</p>
+    <p class="sub">Toutes les recettes : celles de l'appli et les vôtres. Les semaines se remplissent toutes seules avec, en évitant ce que vous n'avez pas aimé. Touche une recette pour l'ouvrir.</p>
     <div id="recettes"></div>
   </section>
   <section id="v-chauffe" class="hid">
@@ -140,10 +153,14 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
       <label class="sw"><input type="checkbox" id="cyc-on"> Adapter les menus à mon cycle</label>
       <div class="f"><label for="cyc-d">Premier jour des dernières règles</label><input type="date" id="cyc-d"></div>
       <div class="f"><label for="cyc-l">Durée du cycle (jours)</label><input type="number" id="cyc-l" min="21" max="40"></div>
-      <p class="small">Les phases sont estimées à partir de ces deux réglages, rien n'est envoyé sur Internet. Valeurs d'exemple au départ : remplace-les par celles de Clue.</p>
+      <p class="small">Réglé le 7 décembre : ce jour-là, jour 8 du cycle, donc premier jour des règles le 30 novembre. Cycle de 28 jours par défaut, à corriger avec Clue. Les phases sont estimées.</p>
     </div>
     <div class="card">
-      <h3>Partager avec l'autre téléphone</h3>
+      <h3>Synchroniser vos deux téléphones</h3>
+      <div id="sync-box"></div>
+    </div>
+    <div class="card">
+      <h3>Partage par code (sans Internet)</h3>
       <p class="small">Vos recettes ajoutées, les plats changés, vos articles de courses et le cycle restent sur le téléphone où vous les avez faits. Pour avoir la même chose sur les deux : copie ton code, envoie-le par message, et l'autre le colle ici.</p>
       <div class="btns"><button class="btn pri" data-act="copier">Copier mes changements</button></div>
       <p class="small" id="part-msg" aria-live="polite"></p>
@@ -195,59 +212,106 @@ cu:{n:"Curry de pois chiches, chou-fleur et épinards",d:"Pour vous deux",p:4,a:
 qd:{n:"Quesadillas haricots rouges et fromage",d:"Pour vous deux",p:4,a:"Poêle",t:20,c:7,i:[["8 tortillas complètes","Tortillas complètes",8,"",E],["2 boîtes de haricots rouges","Haricots rouges (boîte 400 g)",2,"",E],["200 g d'emmental râpé","Emmental râpé",200,"g",R],["1 poivron rouge","Poivrons rouges",1,"",F],["1 oignon","Oignons",1,"",F],["1 salade","Salade",1,"",F],["Cumin, paprika","Cumin, paprika",0,"",P]],s:["Poivron et oignon en dés à la poêle 5 min, ajoute les haricots égouttés et les épices, écrase grossièrement.","Sur une tortilla : la garniture, du fromage, une 2e tortilla par-dessus.","Poêle sèche 2 min par face, coupe en 4. Avec la salade.","2 quesadillas au frigo pour demain midi."],h:"Airfryer 180 °C, 4 min pour qu'elles restent croustillantes (le micro-ondes les ramollit), ou poêle à sec."},
 gn:{n:"Gnocchis poêlés, épinards et parmesan",d:"Pour vous deux",p:2,a:"Poêle",t:15,c:3.5,i:[["500 g de gnocchis","Gnocchis",500,"g",R],["300 g d'épinards surgelés","Épinards surgelés",300,"g",S],["2 gousses d'ail","Ail (gousses)",2,"",F],["40 g de parmesan","Parmesan",40,"g",R],["Huile d'olive, poivre","Huile d'olive",0,"",P]],s:["Gnocchis à la poêle avec un filet d'huile, 8 min, jusqu'à ce qu'ils dorent.","Ajoute l'ail et les épinards, 5 min.","Parmesan et poivre au moment de servir."],h:"À manger tout de suite."},
 fr:{n:"Ce qu'il reste dans ton frigo",d:"Pour vous deux",p:2,a:"Comme vous voulez",t:10,c:0,i:[],s:["Finis ce qui traîne avant les courses : légumes à cuire, restes de riz, œufs.","Idée : tout dans une poêle avec des œufs, ou en tartines de pain complet."],h:"Finis ce qui reste du week-end avant les nouvelles courses."},
+ce:{n:"Chili sin carne express",d:"Pour vous deux",p:4,a:"Casserole",t:25,c:5,i:[["2 boîtes de haricots rouges","Haricots rouges (boîte 400 g)",2,"",E],["1 boîte de tomates concassées","Tomates concassées",400,"g",E],["1 oignon","Oignons",1,"",F],["1 poivron rouge","Poivrons rouges",1,"",F],["2 gousses d'ail","Ail (gousses)",2,"",F],["250 g de riz complet","Riz complet",250,"g",E],["Cumin, paprika fumé, origan","Cumin, paprika",0,"",P]],s:["Lance le riz.","Oignon, ail et poivron en dés revenus 5 min, puis les épices.","Tomates et haricots rincés, 15 min à feu moyen. Sel.","2 boîtes au frigo pour demain midi."],h:"Micro-ondes 2 min 30, remue à mi-temps."},
+to:{n:"Tortilla espagnole, pommes de terre et oignons",d:"Pour vous deux",p:4,a:"Poêle + four",t:25,c:4,i:[["8 œufs","Œufs",8,"",R],["800 g de pommes de terre","Pommes de terre",800,"g",F],["2 oignons","Oignons",2,"",F],["1 salade","Salade",1,"",F],["Huile d'olive, sel","Huile d'olive",0,"",P]],s:["Pommes de terre en fines rondelles et oignons émincés, 12 min à la poêle couverte avec un filet d'huile.","Verse les œufs battus salés par-dessus, 8 min à feu doux.","Finis 4 min sous le grill du four pour cuire le dessus. Avec la salade.","2 parts au frigo pour demain midi."],h:"Se mange froide, c'est même meilleur. Sinon micro-ondes 1 min."},
+bg:{n:"Burgers maison et potatoes",d:"Viande : steak · Végé : galette veggie",p:2,a:"Airfryer Ninja 2 tiroirs",t:20,c:7,i:[["1 steak haché 5 % (part viande)","Steak haché 5 %",1,"",B],["1 galette végétale (part végé)","Galettes végétales",1,"",R],["2 pains à burger complets","Pains à burger complets",2,"",E],["1 tomate","Tomates",1,"",F],["1 salade","Salade",1,"",F],["500 g de potatoes surgelées","Potatoes surgelées",500,"g",S]],s:["Tiroir 1 : potatoes 200 °C, 18 min. Tiroir 2 : steak 180 °C, 8 min, et galette veggie 10 min. Sync pour finir ensemble.","Toaste les pains 2 min dans un tiroir.","Monte les burgers avec salade et tomate."],h:"À manger tout de suite."},
+pn:{n:"Poisson pané, purée maison et haricots verts",d:"Pour vous deux",p:4,a:"Airfryer + casserole",t:25,c:7,i:[["4 filets de colin pané surgelés","Colin pané surgelé",4,"",S],["1 kg de pommes de terre","Pommes de terre",1000,"g",F],["200 ml de lait","Lait",200,"ml",R],["600 g de haricots verts surgelés","Haricots verts surgelés",600,"g",S],["Beurre, sel, muscade","Beurre",0,"",P]],s:["Pommes de terre en morceaux dans l'eau bouillante salée, 18 min.","Tiroir 1 : poisson pané 200 °C, 14 min. Tiroir 2 : haricots verts avec un filet d'huile, 200 °C, 12 min.","Écrase les pommes de terre avec le lait chaud et un peu de beurre.","2 boîtes au frigo pour demain midi."],h:"Purée et haricots au micro-ondes 2 min, poisson à l'airfryer 180 °C, 4 min pour qu'il reste croustillant."},
+lv:{n:"Lentilles vertes aux carottes, saucisses ou œufs mollets",d:"Viande : saucisses · Végé : œufs mollets",p:4,a:"Casserole",t:20,c:6,i:[["2 bocaux de lentilles vertes cuisinées","Lentilles vertes (bocal 500 g)",2,"",E],["3 carottes","Carottes",3,"",F],["1 oignon","Oignons",1,"",F],["4 saucisses de volaille (part viande)","Saucisses de volaille",4,"",B],["4 œufs (part végé)","Œufs",4,"",R],["Thym, laurier","Thym",0,"",P]],s:["Carottes en rondelles et oignon revenus 5 min, ajoute les lentilles et un verre d'eau, 10 min.","Saucisses à la poêle 10 min.","Œufs mollets : 6 min dans l'eau bouillante, puis eau froide, écale.","2 boîtes au frigo pour demain midi, une avec saucisses, une avec œufs."],h:"Micro-ondes 2 min 30. L'œuf se mange froid ou 20 s à part."},
+tb:{n:"Taboulé de pois chiches, concombre et feta",d:"Pour vous deux",p:4,a:"Bouilloire",t:15,c:5,i:[["250 g de semoule complète","Semoule complète",250,"g",E],["1 boîte de pois chiches","Pois chiches (boîte 400 g)",1,"",E],["1 concombre","Concombre",1,"",F],["3 tomates","Tomates",3,"",F],["150 g de feta","Feta",150,"g",R],["2 citrons","Citrons",2,"",F],["1 bouquet de persil","Persil",1,"",F],["Huile d'olive, sel, cumin","Huile d'olive",0,"",P]],s:["Verse 300 ml d'eau bouillante salée sur la semoule, couvre 5 min, égraine.","Ajoute les pois chiches rincés, le concombre et les tomates en dés, le persil haché.","Jus des citrons, huile d'olive, cumin, puis la feta émiettée.","2 boîtes au frigo pour demain midi."],h:"Se mange froid."},
+gb:{n:"Galettes de sarrasin œuf-fromage",d:"Viande : jambon · Végé : champignons",p:2,a:"Poêle",t:15,c:5,i:[["4 galettes de sarrasin","Galettes de sarrasin",4,"",R],["4 œufs","Œufs",4,"",R],["100 g d'emmental râpé","Emmental râpé",100,"g",R],["2 tranches de jambon (part viande)","Jambon",2,"",B],["250 g de champignons (part végé)","Champignons",250,"g",F],["1 salade","Salade",1,"",F]],s:["Champignons émincés à la poêle 6 min, réserve.","Galette dans la poêle chaude, fromage, un œuf au centre, jambon ou champignons autour.","Replie les bords quand le blanc est pris, 3 à 4 min. Avec la salade."],h:"À manger tout de suite."},
 ov:{n:"Overnight oats pomme-cannelle",d:"Pour vous deux",p:2,a:"Sans cuisson",t:5,c:1.3,i:[["100 g de flocons d'avoine","Flocons d'avoine",100,"g",E],["2 yaourts nature","Yaourts nature",2,"",R],["200 ml de lait","Lait",200,"ml",R],["1 pomme râpée","Pommes",1,"",F],["20 g de noix","Noix",20,"g",E],["Cannelle","Cannelle",0,"",P]],s:["La veille au soir, mélange tout et répartis dans 2 bocaux.","Frigo toute la nuit, c'est prêt au réveil."],h:"Se mange froid."}
 };
-// jours du plan : [midi, soir, mode midi, mode soir]  mode : c = cuire ce soir, r = 2e portion, b = batch, f = frigo
-const D0=new Date(2026,11,7);
-const DAYS=[0,1,2,3,4,7,8,9,10,11];
-const PLAN=[
-["fr","pr","f","c"],["pr","pc","r","c"],["pc","dl","r","c"],["dl","wr","r","c"],["wr","om","r","c"],
-["fr","pt","f","c"],["pt","sa","r","c"],["sa","cu","r","c"],["cu","qd","r","c"],["qd","gn","r","c"]];
-const BATCH={};
-const ENCAS=[["Tartine fromage frais et concombre","1 tranche de pain complet chacun, fromage frais, concombre, poivre."],["Yaourt nature, noix et cannelle","1 yaourt, 1 poignée de noix, cannelle. Un filet de miel si besoin."],["Carottes et houmous","2 carottes en bâtonnets, 3 c. à soupe d'houmous."],["Chocolat noir et amandes","2 carrés de chocolat 70 % et 10 amandes."],["Energy balls avoine-dattes","Mixe 100 g de dattes, 80 g d'avoine, 1 c. à soupe de beurre de cacahuète : 10 boules, 2 par jour, 1 semaine au frigo."],["Poire et noix","1 poire, 1 poignée de noix."],["Pois chiches grillés","1 boîte de pois chiches, paprika, airfryer 15 min à 200 °C. Se garde 3 jours en bocal."]];
-const ENCAS_COURSES=[["Pommes",4,"",F],["Fromage frais",1,"",R],["Concombre",1,"",F],["Yaourts nature",2,"",R],["Noix",100,"g",E],["Carottes",4,"",F],["Houmous",1,"",R],["Chocolat noir 70 %",1,"",E],["Amandes",50,"g",E],["Dattes",100,"g",E],["Flocons d'avoine",80,"g",E],["Poires",2,"",F],["Pois chiches (boîte 400 g)",1,"",E]];
-const BUDGET=250*12/52;
 const REGLES=["Au micro-ondes, pour la plupart des boîtes : boîte en verre, couvercle posé sans le fermer, 2 à 3 min, remue à mi-temps.","À l'airfryer, pour ce qui doit rester croustillant (poulet, tenders, quesadillas, wraps) : 180 °C, 3 à 5 min.","Sur les plaques si besoin : un fond d'eau, couvercle, feu moyen, 5 min.","C'est prêt quand c'est bien fumant jusqu'au milieu.","Un plat congelé : sors-le la veille au soir et mets-le au frigo, jamais sur le plan de travail.","On ne réchauffe qu'une seule fois. Au frigo, 4 à 5 jours maximum, même sous vide.","À emporter : réchauffe le matin et prends une boîte isotherme, ou réchauffe sur place s'il y a un micro-ondes."];
 const PHASES={r:"Règles : plats chauds et riches en fer, lentilles et épinards, une tisane chaude.",f:"Phase folliculaire (estimée) : l'énergie remonte, légumes croquants et protéines légères.",o:"Fin de l'ovulation : léger, beaucoup de légumes.",l:"Phase lutéale (estimée) : plats chauds et féculents complets pour caler."};
+const BUDGET_MOIS=250,BUDGET=BUDGET_MOIS*12/52,CIBLE=45;
+const SYNC_URL="";
+const D0=new Date(2026,11,7);
+const FIXE={0:["pr","pc","dl","wr","om"],1:["pt","sa","cu","qd","gn"]};
 const JS=["dim","lun","mar","mer","jeu","ven","sam"],JL=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],MO=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const st={get(k,d){try{const v=localStorage.getItem("mm-"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("mm-"+k,JSON.stringify(v))}catch(e){}}};
-const dateOf=i=>new Date(2026,11,7+DAYS[i]);const N=PLAN.length;
-const now=new Date();const T0=new Date(now.getFullYear(),now.getMonth(),now.getDate());const off=Math.round((T0-D0)/864e5);const todayIdx=DAYS.indexOf(off);
-const first=()=>{const k=DAYS.findIndex(x=>x>=off);return todayIdx>=0?todayIdx:k>=0?k:0};
-let sel=first(),mode="repas",week=sel>=5?1:0;
+const LOCAL=["sync","ts","v3"];
+const st={get(k,d){try{const v=localStorage.getItem("mm-"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v,remote){try{localStorage.setItem("mm-"+k,JSON.stringify(v));if(k==="notes"||k==="recs"||k==="semaines")for(const w in cache)delete cache[w];if(!remote&&!LOCAL.includes(k)){const t=st.get("ts",{});t[k]=Date.now();localStorage.setItem("mm-ts",JSON.stringify(t));pushLater()}}catch(e){}}};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const now=new Date(),T0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const weekOf=d=>Math.floor(Math.round((d-D0)/864e5)/7);
+const W_NOW=Math.max(0,weekOf(T0));
+const monday=w=>addD(D0,w*7);
+const STRIP=[];for(let w=W_NOW;w<W_NOW+3;w++)for(let k=0;k<5;k++)STRIP.push(addD(monday(w),k));
+const N=STRIP.length;
+// migration des données de la version précédente (index 0..9 → dates)
+(function(){try{if(st.get("v3",false))return;const old=[0,1,2,3,4,7,8,9,10,11].map(n=>ymd(addD(D0,n)));
+  const p=st.get("plan",{}),np={};Object.keys(p).forEach(k=>{if(/^\d+$/.test(k)&&old[+k])np[old[k]]=p[k];else np[k]=p[k]});localStorage.setItem("mm-plan",JSON.stringify(np));
+  [0,1].forEach(w=>{const wk=ymd(monday(w));["courses","articles"].forEach(n=>{const v=st.get(n+w,null);if(v!=null&&st.get(n+":"+wk,null)==null)localStorage.setItem("mm-"+n+":"+wk,JSON.stringify(v))})});
+  const c=st.get("cyc",null);if(c&&c.d==="2026-11-23"){c.d="2026-11-30";localStorage.setItem("mm-cyc",JSON.stringify(c))}
+  st.set("v3",true)}catch(e){}})();
+const recs=()=>st.get("recs",{});
+const notes=()=>st.get("notes",{});
+const RC=id=>REC[id]||recs()[id]||REC.fr;
+const exists=id=>!!(REC[id]||recs()[id]);
+const meat=id=>RC(id).i.some(x=>x[4]===B);
+function rng(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
+const cache={};
+function genWeek(w){
+  if(FIXE[w])return FIXE[w];
+  const wk=ymd(monday(w)),froz=st.get("semaines",{});
+  if(froz[wk]&&froz[wk].every(exists))return froz[wk];
+  if(cache[w])return cache[w];
+  const nt=notes(),prev=new Set(w>0?genWeek(w-1):[]);
+  const pool=Object.keys({...REC,...recs()}).filter(id=>id!=="fr"&&id!=="ov"&&nt[id]!==-1);
+  const wt=id=>(nt[id]===1?3:1)*(prev.has(id)?0.05:1);
+  const big=pool.filter(id=>RC(id).p>=4),r=rng(w*7919+pool.length*31+Object.keys(nt).length);
+  const pick=(list,taken,bonus)=>{const c=list.filter(x=>!taken.includes(x));let tot=c.reduce((a,x)=>a+wt(x)*(bonus?bonus(x):1),0),v=r()*tot;for(const x of c){v-=wt(x)*(bonus?bonus(x):1);if(v<=0)return x}return c[0]};
+  let best=null,bc=1e9;
+  for(let k=0;k<300;k++){
+    const t=[];for(let j=0;j<4;j++){const x=pick(big,t);if(x)t.push(x)}
+    const f=pick(pool,t,x=>RC(x).p<=2?3:1);if(f)t.push(f);
+    if(t.length<5)continue;
+    const cost=t.reduce((a,x)=>a+(+RC(x).c||0),0),m=t.filter(meat).length;
+    if(cost<=CIBLE&&m<=2){best=t;break}
+    if(cost+m*3<bc){bc=cost+m*3;best=t}
+  }
+  best=best||["pr","pc","dl","wr","om"];
+  if(w<=W_NOW){froz[wk]=best;st.set("semaines",froz)}
+  return cache[w]=best;
+}
+const plan=()=>st.get("plan",{});
+const dkey=d=>ymd(d);
+const baseDinner=d=>genWeek(weekOf(d))[d.getDay()-1];
+const dinner=d=>{const o=plan()[dkey(d)];return o&&exists(o)?o:baseDinner(d)};
+const lunch=d=>{if(d.getDay()===1)return null;const p=dinner(addD(d,-1));return RC(p).p>2?p:null};
+let sel=Math.max(0,STRIP.findIndex(d=>d>=T0)),week=W_NOW;
 const $=id=>document.getElementById(id);
 const ICON='<svg viewBox="0 0 24 24"><path d="M8 4c-1 2 1 3 0 5M12 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5"/><path d="M4 13h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/></svg>';
-function phase(i){
-  const c=st.get("cyc",{on:true,d:"2026-11-23",l:28});if(!c.on||!c.d)return"";
-  const [y,m,d]=c.d.split("-").map(Number);const j=((Math.round((dateOf(i)-new Date(y,m-1,d))/864e5))%c.l+c.l)%c.l+1;
-  const ov=c.l-14;return PHASES[j<=5?"r":j<ov-1?"f":j<=ov+1?"o":"l"];
+const UP='<svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.6 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"/></svg>';
+const DOWN='<svg viewBox="0 0 24 24" style="transform:rotate(180deg)"><path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.6 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"/></svg>';
+function phase(d){
+  const c=st.get("cyc",{on:true,d:"2026-11-30",l:28});if(!c.on||!c.d)return"";
+  const [y,m,dd]=c.d.split("-").map(Number);const j=((Math.round((d-new Date(y,m-1,dd))/864e5))%c.l+c.l)%c.l+1;
+  const ov=c.l-14;return`Jour ${j} du cycle · `+PHASES[j<=5?"r":j<ov-1?"f":j<=ov+1?"o":"l"];
 }
-const recs=()=>st.get("recs",{});
-const RC=id=>REC[id]||recs()[id]||REC.fr;
-const plan=()=>st.get("plan",{});
-const dinner=i=>{const o=plan()[i];return o&&(REC[o]||recs()[o])?o:PLAN[i][1]};
-const lunch=i=>{if(i%5===0)return null;const p=dinner(i-1);return RC(p).p>2?p:null};
-function note(id,i){
-  const r=RC(id),fri=i%5===4;
+function note(id,d){
+  const r=RC(id),fri=d.getDay()===5;
   if(r.p>2&&!fri)return`${r.t} min, ${r.a}. 4 portions : 2 assiettes ce soir, 2 gamelles pour demain midi, une chacun.`;
   if(fri)return`${r.t} min, ${r.a}. Juste 2 assiettes : pas de gamelle, demain c'est le week-end.`;
   return`${r.t} min, ${r.a}. ${r.p} portion${r.p>1?"s":""} : pas assez pour des gamelles demain.`;
 }
-function meal(i){
-  const id=dinner(i),r=RC(id),mod=plan()[i]!=null&&plan()[i]===id;
-  return`<div class="card"><div class="lab">Ce soir${mod?" · plat changé":""}</div><h3>${esc(r.n)}</h3>${r.d&&r.d!=="Pour vous deux"?`<span class="tag">${esc(r.d)}</span>`:""}<div class="note">${ICON}<span>${esc(note(id,i))}</span></div><div class="btns">${r.i.length||r.s.length?`<button class="lnk" data-r="${esc(id)}">Voir la recette ›</button>`:""}<button class="lnk" data-act="changer">Changer ce plat</button></div></div>`;
+function avis(id){const n=notes()[id];return`<div class="avis"><span class="small">${n===1?"Vous avez aimé, il reviendra plus souvent.":n===-1?"Pas aimé : il ne reviendra plus dans les semaines à venir.":"Vous avez aimé ?"}</span><button class="pouce${n===1?" on":""}" data-note="1" data-id="${esc(id)}" aria-label="On a aimé">${UP}</button><button class="pouce${n===-1?" on":""}" data-note="-1" data-id="${esc(id)}" aria-label="On n'a pas aimé">${DOWN}</button></div>`}
+function meal(d){
+  const id=dinner(d),r=RC(id),mod=plan()[dkey(d)]!=null&&plan()[dkey(d)]===id;
+  return`<div class="card"><div class="lab">Ce soir${mod?" · plat changé":""}</div><h3>${esc(r.n)}</h3>${r.d&&r.d!=="Pour vous deux"?`<span class="tag">${esc(r.d)}</span>`:""}<div class="note">${ICON}<span>${esc(note(id,d))}</span></div><div class="btns">${r.i.length||r.s.length?`<button class="lnk" data-r="${esc(id)}">Voir la recette ›</button>`:""}<button class="lnk" data-act="changer">Changer ce plat</button></div>${id!=="fr"?avis(id):""}</div>`;
 }
 function renderDays(){
-  $("days").innerHTML=PLAN.map((_,i)=>{const d=dateOf(i);return`<button class="day${i===sel?" on":""}${i===todayIdx?" today":""}" data-d="${i}" aria-label="${JL[d.getDay()]} ${d.getDate()}"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`}).join("");
+  $("days").innerHTML=STRIP.map((d,i)=>`<button class="day${i===sel?" on":""}${+d===+T0?" today":""}${d.getDay()===1&&i?" lundi":""}" data-d="${i}" aria-label="${JL[d.getDay()]} ${d.getDate()}"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`).join("");
   $("days").querySelector(".on")?.scrollIntoView({block:"nearest",inline:"center"});
 }
 function renderJour(){
-  const d=dateOf(sel),ph=phase(sel),g=lunch(sel);
+  const d=STRIP[sel],ph=phase(d),g=lunch(d);
   const dd=Math.round((d-T0)/864e5);const title=dd===0?"Aujourd'hui":dd===1?"Demain":`${JL[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}`;
   $("prev").style.visibility=sel>0?"visible":"hidden";$("next").style.visibility=sel<N-1?"visible":"hidden";
   let h=`<h2>${title}</h2>`+(ph?`<p class="sub">${esc(ph)}</p>`:`<p class="sub">${JL[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}</p>`);
-  h+=meal(sel);
+  h+=meal(d);
   if(g)h+=`<p class="pdj">Ce midi, chacun sa gamelle d'hier soir : ${esc(RC(g).n.split(",")[0].toLowerCase())}. ${esc(RC(g).h)}</p>`;
   $("jour").innerHTML=h;
 }
@@ -259,20 +323,20 @@ function openRec(id){
   sheet(`<div class="lab">${mine?"Votre recette · ":""}${esc(r.a)}</div><h2>${esc(r.n)}</h2><p class="small">${r.d?esc(r.d)+" · ":""}${r.p} portion${r.p>1?"s":""} · ${esc(r.a)} · ${r.t} min${r.c?` · environ ${(+r.c).toFixed(2).replace(".",",")} €`:""}</p>`+
   (r.i.length?`<div class="lab">Ingrédients</div><ul class="ing">${r.i.map(x=>`<li>${esc(x[0])}</li>`).join("")}</ul>`:"")+
   (r.s.length?`<div class="lab">Étapes</div><ol class="st">${r.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:"")+
-  (r.h?`<div class="box"><div class="lab">Pour réchauffer</div>${esc(r.h)}</div>`:"")+
+  (r.h?`<div class="box"><div class="lab">Pour réchauffer</div>${esc(r.h)}</div>`:"")+(id!=="fr"?avis(id):"")+
   (mine?`<div class="btns" style="margin-top:18px"><button class="btn" data-act="modif" data-id="${esc(id)}">Modifier</button><button class="btn" data-act="suppr" data-id="${esc(id)}">Supprimer</button></div><p class="small hid" id="suppr-ok">Supprimer cette recette ? Les soirs où elle était prévue reviennent au plat d'origine. <button class="btn pri" data-act="suppr2" data-id="${esc(id)}">Oui, supprimer</button></p>`:""));
 }
 function openChanger(){
-  const cur=dinner(sel),all={...REC,...recs()};delete all.ov;
-  const ids=Object.keys(all).sort((a,b)=>(a==="fr")-(b==="fr")||(recs()[b]?1:0)-(recs()[a]?1:0));
-  sheet(`<div class="lab">${JL[dateOf(sel).getDay()]} ${dateOf(sel).getDate()} ${MO[dateOf(sel).getMonth()]}, ce soir</div><h2>Changer ce plat</h2><p class="small">Les gamelles du lendemain midi suivent toutes seules, et la liste de courses aussi.</p>`+
-  ids.map(id=>{const r=all[id];return`<button class="pick${id===cur?" on":""}" data-pick="${esc(id)}"><span><b>${esc(r.n)}</b><br><span class="small">${recs()[id]?"Votre recette · ":""}${r.t} min · ${esc(r.a)}</span></span><i>${id===cur?"actuel":"›"}</i></button>`}).join("")+
-  (plan()[sel]!=null?`<button class="btn" style="margin-top:12px" data-act="reset">Remettre le plat prévu (${esc(REC[PLAN[sel][1]].n.split(",")[0])})</button>`:"")+
+  const d=STRIP[sel],cur=dinner(d),all={...REC,...recs()};delete all.ov;const nt=notes();
+  const ids=Object.keys(all).sort((a,b)=>(a==="fr")-(b==="fr")||(recs()[b]?1:0)-(recs()[a]?1:0)||(nt[b]||0)-(nt[a]||0));
+  sheet(`<div class="lab">${JL[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}, ce soir</div><h2>Changer ce plat</h2><p class="small">Les gamelles du lendemain midi suivent toutes seules, et la liste de courses aussi.</p>`+
+  ids.map(id=>{const r=all[id];return`<button class="pick${id===cur?" on":""}" data-pick="${esc(id)}"><span><b>${esc(r.n)}</b><br><span class="small">${recs()[id]?"Votre recette · ":""}${nt[id]===1?"Aimé · ":nt[id]===-1?"Pas aimé · ":""}${r.t} min · ${esc(r.a)}</span></span><i>${id===cur?"actuel":"›"}</i></button>`}).join("")+
+  (plan()[dkey(d)]!=null?`<button class="btn" style="margin-top:12px" data-act="reset">Remettre le plat prévu (${esc(RC(baseDinner(d)).n.split(",")[0])})</button>`:"")+
   `<button class="btn pri" style="margin-top:12px" data-act="nouvelle">+ Nouvelle recette</button>`);
 }
-const RAY_F=/(courgette|carotte|oignon|ail\b|ail |gousse|tomate fraîche|salade|concombre|poivron|pomme de terre|pommes de terre|poireau|chou|brocoli frais|champignon|citron|aubergine|épinard frais|radis|avocat|herbe|persil|basilic|fruit|banane|pomme\b|poire|orange)/i,
-RAY_B=/(poulet|dinde|bœuf|boeuf|porc|jambon|lardon|steak|haché|saumon frais|cabillaud frais|crevette|poisson frais|viande)/i,
-RAY_R=/(lait|yaourt|fromage|mozzarella|feta|emmental|parmesan|crème|beurre|œuf|oeuf|gnocchi|houmous|tenders|pâte feuilletée|pâte brisée|jus)/i,
+const RAY_F=/(courgette|carotte|oignon|ail\b|ail |gousse|tomate fraîche|salade|concombre|poivron|pomme de terre|pommes de terre|poireau|chou|champignon|citron|aubergine|radis|avocat|herbe|persil|basilic|fruit|banane|pomme\b|poire|orange)/i,
+RAY_B=/(poulet|dinde|bœuf|boeuf|porc|jambon|lardon|steak|haché|saucisse|saumon frais|crevette|poisson frais|viande)/i,
+RAY_R=/(lait|yaourt|fromage|mozzarella|feta|emmental|parmesan|crème|beurre|œuf|oeuf|gnocchi|houmous|tenders|galette|pâte feuilletée|pâte brisée|jus)/i,
 RAY_S=/(surgel|congel)/i;
 const guessRay=n=>RAY_S.test(n)?S:RAY_B.test(n)?B:RAY_R.test(n)?R:RAY_F.test(n)?F:E;
 function parseIng(line){
@@ -281,8 +345,7 @@ function parseIng(line){
   let q=0,u="",n=t;
   if(m&&m[3]){q=m[1]==="½"?.5:m[1]==="¼"?.25:parseFloat(m[1].replace(",","."));u=(m[2]||"").toLowerCase();n=m[3].trim();
     if(u==="kg"){q*=1000;u="g"}if(u==="l"){q*=1000;u="ml"}if(u==="cl"){q*=10;u="ml"}}
-  const k=n.charAt(0).toUpperCase()+n.slice(1);
-  return[t,k,q,u,guessRay(n)];
+  return[t,n.charAt(0).toUpperCase()+n.slice(1),q,u,guessRay(n)];
 }
 function openForm(id){
   const r=id?recs()[id]:{n:"",d:"",p:4,a:"",t:20,c:"",i:[],s:[],h:""};
@@ -302,70 +365,106 @@ function saveForm(f){
   all[id]={n:$("fr-n").value.trim()||"Sans nom",d:$("fr-d").value.trim()||"Pour vous deux",p:Math.max(1,parseInt($("fr-p").value)||4),t:Math.max(1,parseInt($("fr-t").value)||20),c:parseFloat(String($("fr-c").value).replace(",","."))||0,a:$("fr-a").value.trim()||"Cuisine",i:lines($("fr-i").value).map(parseIng).filter(Boolean),s:lines($("fr-s").value),h:$("fr-h").value.trim()};
   st.set("recs",all);renderRecettes();openRec(id);
 }
-function cooked(w){const ids=[];for(let i=w*5;i<w*5+5;i++)ids.push(dinner(i));return ids}
-function renderCourses(){
-  const ids=cooked(week),agg=new Map();let cost=0;
+const wdays=w=>[0,1,2,3,4].map(k=>addD(monday(w),k));
+const weekCost=w=>wdays(w).reduce((a,d)=>a+(+RC(dinner(d)).c||0),0);
+const fmtE=v=>Math.round(v)+" €";
+function liste(w){
+  const agg=new Map();
   const add=(k,q,u,ray)=>{if(!k)return;const key=k+"|"+u;const o=agg.get(key)||{k,q:0,u,ray};o.q+=q;agg.set(key,o)};
-  ids.forEach(id=>{const r=RC(id);cost+=+r.c||0;r.i.forEach(x=>add(x[1],x[2],x[3],x[4]))});
-  const done=st.get("courses"+week,{}),rays=[F,B,R,S,E,P],mine=st.get("articles"+week,[]);
-  const fmt=o=>{if(!o.q)return"";if(o.u==="g"&&o.q>=1000)return(o.q/1000).toString().replace(".",",")+" kg";if(o.u==="ml"&&o.q>=1000)return(o.q/1000).toString().replace(".",",")+" l";return(Math.ceil(o.q*2)/2).toString().replace(".",",")+(o.u?" "+o.u:"")};
+  wdays(w).forEach(d=>RC(dinner(d)).i.forEach(x=>add(x[1],x[2],x[3],x[4])));
+  return agg;
+}
+const fmtQ=o=>{if(!o.q)return"";if(o.u==="g"&&o.q>=1000)return(o.q/1000).toString().replace(".",",")+" kg";if(o.u==="ml"&&o.q>=1000)return(o.q/1000).toString().replace(".",",")+" l";return(Math.ceil(o.q*2)/2).toString().replace(".",",")+(o.u?" "+o.u:"")};
+function moisResume(){
+  const m=T0.getMonth(),y=T0.getFullYear(),tk=st.get("tickets",{});let spent=0,est=0;
+  for(let w=0;w<60;w++){const mo=monday(w);if(mo.getFullYear()>y||(mo.getFullYear()===y&&mo.getMonth()>m))break;if(mo.getMonth()!==m||mo.getFullYear()!==y)continue;
+    const v=tk[ymd(mo)];if(v!=null)spent+=+v;else if(w>=W_NOW)est+=weekCost(w)+5}
+  return{spent,est,mois:MO[m]};
+}
+function renderCourses(){
+  const wk=ymd(monday(week)),agg=liste(week),cost=weekCost(week);
+  const done=st.get("courses:"+wk,{}),rays=[F,B,R,S,E,P],mine=st.get("articles:"+wk,[]),tk=st.get("tickets",{});
   const row=(key,label,qty,del)=>{const ok=!!done[key];return`<div class="it${ok?" ok":""}"><input type="checkbox" id="c-${esc(key)}" data-c="${esc(key)}"${ok?" checked":""}><label for="c-${esc(key)}">${esc(label)}</label><em>${esc(qty)}</em>${del!=null?`<button class="del" data-del="${del}" aria-label="Retirer ${esc(label)}">×</button>`:""}</div>`};
-  let h=`<div class="card"><div class="tot"><span>Budget estimé de la semaine ${week+1}<br><span class="small">du lundi ${week?"14 au vendredi 18":"7 au vendredi 11"} décembre, prix Leclerc estimés (marque Repère)</span></span><b>${Math.round(cost)} €</b></div><div class="bar"><i style="width:${Math.min(100,cost/BUDGET*100).toFixed(1)}%"></i></div><div class="small" style="margin-top:8px">Sur ${Math.round(BUDGET)} € par semaine (250 € par mois), il reste environ ${Math.max(0,Math.round(BUDGET-cost))} € pour les petits-déj, les goûters et le week-end, qui ne sont pas prévus ici. Vos articles ajoutés ne sont pas comptés.</div><div class="small" style="margin-top:8px">${ids.length} dîners pour vous deux, gamelles du lendemain midi comprises. Une seule liste, une seule fois chez Leclerc.</div></div>`;
+  const ms=moisResume(),tot=Math.round(ms.spent)+Math.round(ms.est);
+  const d0=monday(week),d4=addD(d0,4);
+  let h=`<div class="card"><div class="tot"><span>Courses estimées<br><span class="small">du lundi ${d0.getDate()} au vendredi ${d4.getDate()} ${MO[d4.getMonth()]}, prix Leclerc estimés</span></span><b>${fmtE(cost)}</b></div><div class="small">${wdays(week).length} dîners pour vous deux, gamelles du lendemain midi comprises. Vos articles ajoutés ne sont pas comptés.</div>
+  <form id="form-ticket" class="add"><label for="ticket" class="small">Montant du ticket Leclerc de cette semaine</label><div class="addrow"><input id="ticket" inputmode="decimal" autocomplete="off" placeholder="Ex. 41,80" value="${tk[wk]!=null?esc(tk[wk]):""}"><button class="btn pri" type="submit">Enregistrer</button></div></form>
+  <div class="mois"><div class="small"><b>En ${ms.mois} :</b> ${fmtE(ms.spent)} dépensés${ms.est?`, environ ${fmtE(ms.est)} encore prévus`:""} sur ${BUDGET_MOIS} €.</div><div class="bar"><i style="width:${Math.min(100,ms.spent/BUDGET_MOIS*100).toFixed(1)}%"></i><s style="width:${Math.min(100-Math.min(100,ms.spent/BUDGET_MOIS*100),ms.est/BUDGET_MOIS*100).toFixed(1)}%"></s></div><div class="small">${tot<=BUDGET_MOIS?`Fin de mois estimée : ${fmtE(tot)}, il resterait environ ${fmtE(BUDGET_MOIS-tot)} pour les petits-déj, goûters et week-ends.`:`Fin de mois estimée : ${fmtE(tot)}, soit ${fmtE(tot-BUDGET_MOIS)} au-dessus. Change un plat cher pour un moins cher.`}</div></div></div>`;
+  h+=`<div class="btns" style="margin:4px 0 8px"><button class="btn" data-act="copier-liste">Copier la liste</button></div><p class="small" id="liste-msg" aria-live="polite"></p>`;
   h+=`<form id="form-art" class="add"><label for="art-n" class="small">Ajouter un article (lessive, café, petit-déj…)</label><div class="addrow"><input id="art-n" placeholder="Café moulu" autocomplete="off"><button class="btn pri" type="submit">Ajouter</button></div></form>`;
   if(mine.length)h+=`<div class="ray">Vos articles</div>`+mine.map((n,j)=>row("a|"+n,n,"",j)).join("");
   rays.forEach(ray=>{
     const its=[...agg.values()].filter(o=>o.ray===ray).sort((a,b)=>a.k.localeCompare(b.k,"fr"));if(!its.length)return;
-    h+=`<div class="ray">${ray}</div>`+its.map(o=>row(o.k+"|"+o.u,o.k,fmt(o))).join("");
+    h+=`<div class="ray">${ray}</div>`+its.map(o=>row(o.k+"|"+o.u,o.k,fmtQ(o))).join("");
   });
-  h+=`<p class="small" style="margin-top:18px">Coche au fur et à mesure dans le magasin, c'est gardé sur ce téléphone.</p>`;
+  h+=`<p class="small" style="margin-top:18px">Coche au fur et à mesure dans le magasin.</p>`;
   $("courses").innerHTML=h;
 }
+function texteListe(){
+  const wk=ymd(monday(week)),agg=liste(week),mine=st.get("articles:"+wk,[]);
+  const d0=monday(week);let t=`Courses Leclerc, semaine du ${d0.getDate()} ${MO[d0.getMonth()]}\n`;
+  [F,B,R,S,E,P].forEach(ray=>{const its=[...agg.values()].filter(o=>o.ray===ray);if(!its.length)return;t+=`\n${ray}\n`+its.map(o=>`- ${o.k}${o.q?" : "+fmtQ(o):""}`).join("\n")+"\n"});
+  if(mine.length)t+=`\nVos articles\n`+mine.map(n=>"- "+n).join("\n")+"\n";
+  return t;
+}
+function renderWeeks(){$("wsel").innerHTML=[0,1,2].map(k=>`<button data-w="${W_NOW+k}" class="${week===W_NOW+k?"on":""}">${k===0?"Cette semaine":k===1?"Suivante":"Dans 2 sem."}</button>`).join("")}
 function renderRecettes(){
-  const uses={};PLAN.forEach((_,i)=>{const id=dinner(i);(uses[id]=uses[id]||[]).push(i)});
-  const all={...recs(),...REC};delete all.fr;delete all.ov;
-  $("recettes").innerHTML=`<button class="btn pri" data-act="nouvelle" style="margin-bottom:14px">+ Ajouter une recette</button>`+Object.keys(all).map(id=>{const r=all[id];const u=uses[id]||[];const when=u.length?u.map(i=>JS[dateOf(i).getDay()]+" "+dateOf(i).getDate()).join(", "):"Pas prévue en ce moment";
-    return`<button class="card rc" data-r="${esc(id)}"><span><span class="lab">${recs()[id]?"Votre recette · ":""}${esc(r.a)} · ${r.t} min</span><h3>${esc(r.n)}</h3><span class="m">${esc(when)}</span></span><i>›</i></button>`}).join("");
+  const uses={};STRIP.forEach(d=>{const id=dinner(d);(uses[id]=uses[id]||[]).push(d)});
+  const all={...recs(),...REC};delete all.fr;delete all.ov;const nt=notes();
+  $("recettes").innerHTML=`<button class="btn pri" data-act="nouvelle" style="margin-bottom:14px">+ Ajouter une recette</button>`+Object.keys(all).map(id=>{const r=all[id];const u=uses[id]||[];const when=u.length?u.map(d=>JS[d.getDay()]+" "+d.getDate()).join(", "):"Pas prévue ces 3 semaines";
+    return`<button class="card rc" data-r="${esc(id)}"><span><span class="lab">${recs()[id]?"Votre recette · ":""}${nt[id]===1?"Aimé · ":nt[id]===-1?"Pas aimé · ":""}${esc(r.a)} · ${r.t} min</span><h3>${esc(r.n)}</h3><span class="m">${esc(when)}</span></span><i>›</i></button>`}).join("");
 }
 function renderChauffe(){
   $("regles").innerHTML=REGLES.map(x=>`<li>${esc(x)}</li>`).join("");
-  const ids=[...new Set(PLAN.map((_,i)=>dinner(i)))].filter(id=>RC(id).h&&id!=="fr");
+  const ids=[...new Set(STRIP.map(d=>dinner(d)))].filter(id=>RC(id).h&&id!=="fr");
   $("parplat").innerHTML=ids.map(id=>`<li><span><b>${esc(RC(id).n.split(",")[0])}</b> : ${esc(RC(id).h)}</span></li>`).join("");
 }
 function initReglages(){
-  const c=st.get("cyc",{on:true,d:"2026-11-23",l:28});$("cyc-on").checked=c.on;$("cyc-d").value=c.d;$("cyc-l").value=c.l;
-  const save=()=>{const l=Math.min(40,Math.max(21,parseInt($("cyc-l").value)||28));st.set("cyc",{on:$("cyc-on").checked,d:$("cyc-d").value,l});renderJour()};
-  ["cyc-on","cyc-d","cyc-l"].forEach(id=>$(id).addEventListener("change",save));
+  const c=st.get("cyc",{on:true,d:"2026-11-30",l:28});$("cyc-on").checked=c.on;$("cyc-d").value=c.d;$("cyc-l").value=c.l;
+  renderSync();
 }
-const KEYS=["recs","plan","articles0","articles1","cyc"];
-function code(){const o={};KEYS.forEach(k=>{const v=st.get(k,null);if(v!=null)o[k]=v});return"MENUS1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
-async function copier(){
-  const c=code(),msg=$("part-msg");$("part-code").value=c;
-  try{await navigator.clipboard.writeText(c);msg.textContent="Code copié. Colle-le dans un message à l'autre téléphone."}catch(e){$("part-code").select();msg.textContent="Le code est dans la case ci-dessous : sélectionne-le et copie-le."}
-}
+function save(){const l=Math.min(40,Math.max(21,parseInt($("cyc-l").value)||28));st.set("cyc",{on:$("cyc-on").checked,d:$("cyc-d").value,l});renderJour()}
+["cyc-on","cyc-d","cyc-l"].forEach(id=>$(id).addEventListener("change",save));
+// --- partage par code (sans Internet) ---
+const ALLK=()=>{try{return Object.keys(localStorage)}catch(e){return[]}};const KEYS=()=>ALLK().filter(k=>k.startsWith("mm-")).map(k=>k.slice(3)).filter(k=>!LOCAL.includes(k));
+function code(){const o={};KEYS().forEach(k=>{o[k]=st.get(k,null)});return"MENUS1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+async function copierTexte(t,msg,ok,ko){try{await navigator.clipboard.writeText(t);msg.textContent=ok}catch(e){msg.textContent=ko;return false}return true}
 function importer(){
   const msg=$("imp-msg"),t=$("imp-code").value.trim();
-  try{
-    if(!t.startsWith("MENUS1:"))throw 0;
-    const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(7)))));
-    if(typeof o!=="object"||!o)throw 0;
-    KEYS.forEach(k=>{if(o[k]!==undefined)st.set(k,o[k])});
-    initReglages();renderRecettes();renderChauffe();render();
-    msg.textContent="C'est fait : recettes, plats changés, articles et cycle sont maintenant les mêmes que sur l'autre téléphone.";$("imp-code").value="";
-  }catch(e){msg.textContent="Ce code ne marche pas. Vérifie qu'il est copié en entier, depuis MENUS1: jusqu'à la fin."}
+  try{if(!t.startsWith("MENUS1:"))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(7)))));if(typeof o!=="object"||!o)throw 0;
+    Object.keys(o).forEach(k=>{if(!LOCAL.includes(k))st.set(k,o[k])});refresh();msg.textContent="C'est fait : ce téléphone a maintenant les mêmes changements que l'autre.";$("imp-code").value=""}
+  catch(e){msg.textContent="Ce code ne marche pas. Vérifie qu'il est copié en entier, depuis MENUS1: jusqu'à la fin."}
 }
+// --- synchronisation en ligne ---
+let pushT=null,syncing=false;
+function pushLater(){if(!SYNC_URL||!st.get("sync",null))return;clearTimeout(pushT);pushT=setTimeout(push,1200)}
+function etat(){const data={};KEYS().forEach(k=>{data[k]=st.get(k,null)});return{data,ts:st.get("ts",{})}}
+async function push(){const s=st.get("sync",null);if(!s)return;try{const r=await fetch(SYNC_URL+"/f/"+s.key,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(etat())});if(r.ok){apply(await r.json());syncMsg("Synchronisé à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}))}}catch(e){syncMsg("Pas de réseau : ce sera envoyé plus tard.")}}
+async function pull(){const s=st.get("sync",null);if(!SYNC_URL||!s||syncing)return;syncing=true;try{const r=await fetch(SYNC_URL+"/f/"+s.key);if(r.ok){apply(await r.json());await push()}}catch(e){syncMsg("Pas de réseau pour l'instant.")}syncing=false}
+function apply(o){if(!o||!o.data)return;const ts=st.get("ts",{});let ch=false;Object.keys(o.data).forEach(k=>{if(LOCAL.includes(k))return;const rt=(o.ts||{})[k]||0;if(rt>(ts[k]||0)){st.set(k,o.data[k],true);ts[k]=rt;ch=true}});if(ch){localStorage.setItem("mm-ts",JSON.stringify(ts));refresh()}}
+function syncMsg(t){const e=$("sync-msg");if(e)e.textContent=t}
+function renderSync(){
+  const box=$("sync-box");if(!box)return;const s=st.get("sync",null);
+  if(!SYNC_URL){box.innerHTML=`<p class="small">La synchronisation automatique n'est pas encore branchée. En attendant, utilisez le partage par code ci-dessous.</p>`;return}
+  box.innerHTML=s?`<p class="small">Ce téléphone est relié au foyer. Tout changement arrive sur l'autre téléphone en quelques secondes.</p><div class="f"><label class="small" for="sync-key">Code du foyer, à coller sur l'autre téléphone</label><input id="sync-key" readonly value="${esc(s.key)}"></div><div class="btns"><button class="btn" data-act="copier-cle">Copier le code</button><button class="btn" data-act="sync-off">Délier ce téléphone</button></div><p class="small" id="sync-msg" aria-live="polite"></p>`
+  :`<p class="small">Reliez vos deux téléphones une fois : ensuite, recettes, plats changés, notes, articles, tickets et cycle sont partagés tout seuls.</p><div class="btns"><button class="btn pri" data-act="sync-new">Créer le code du foyer</button></div><div class="f" style="margin-top:12px"><label for="sync-join">Ou coller le code reçu de l'autre téléphone</label><input id="sync-join" autocomplete="off" placeholder="32 lettres et chiffres"></div><div class="btns"><button class="btn" data-act="sync-join">Relier ce téléphone</button></div><p class="small" id="sync-msg" aria-live="polite"></p>`;
+}
+function refresh(){initReglages();renderRecettes();renderChauffe();render();if(!$("v-courses").classList.contains("hid"))renderCourses()}
 function show(v){
   document.querySelectorAll(".app>section").forEach(s=>s.classList.toggle("hid",s.id!=="v-"+v));
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  if(v==="courses")renderCourses();if(v==="menus")render();if(v==="recettes")renderRecettes();if(v==="chauffe")renderChauffe();window.scrollTo(0,0);
+  if(v==="courses"){renderWeeks();renderCourses()}if(v==="menus")render();if(v==="recettes")renderRecettes();if(v==="chauffe")renderChauffe();window.scrollTo(0,0);
 }
-function setPlan(id){const p=plan();if(id==null||id===PLAN[sel][1])delete p[sel];else p[sel]=id;st.set("plan",p);closeRec();render();renderRecettes()}
-document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-d],[data-r],[data-v],[data-act],[data-pick],[data-del]");if(!t)return;
+function setPlan(id){const d=STRIP[sel],k=dkey(d),p=plan();if(id==null||id===baseDinner(d))delete p[k];else p[k]=id;st.set("plan",p);closeRec();render();renderRecettes()}
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-d],[data-r],[data-v],[data-act],[data-pick],[data-del],[data-note],[data-w]");if(!t)return;
   if(t.dataset.d!=null){sel=+t.dataset.d;render()}
   else if(t.dataset.r)openRec(t.dataset.r);
   else if(t.dataset.v)show(t.dataset.v);
+  else if(t.dataset.w!=null){week=+t.dataset.w;renderWeeks();renderCourses()}
   else if(t.dataset.pick)setPlan(t.dataset.pick);
-  else if(t.dataset.del!=null){const a=st.get("articles"+week,[]);a.splice(+t.dataset.del,1);st.set("articles"+week,a);renderCourses()}
+  else if(t.dataset.note){const n=notes(),v=+t.dataset.note,id=t.dataset.id;if(n[id]===v)delete n[id];else n[id]=v;st.set("notes",n);renderJour();if($("sheet").classList.contains("open")&&$("pan").querySelector(".avis"))openRec(id);renderRecettes()}
+  else if(t.dataset.del!=null){const k="articles:"+ymd(monday(week)),a=st.get(k,[]);a.splice(+t.dataset.del,1);st.set(k,a);renderCourses()}
   else{const a=t.dataset.act;
     if(a==="changer")openChanger();
     else if(a==="reset")setPlan(null);
@@ -373,23 +472,28 @@ document.addEventListener("click",e=>{
     else if(a==="modif")openForm(t.dataset.id);
     else if(a==="suppr")$("suppr-ok").classList.remove("hid");
     else if(a==="suppr2"){const id=t.dataset.id,all=recs();delete all[id];st.set("recs",all);const p=plan();Object.keys(p).forEach(k=>{if(p[k]===id)delete p[k]});st.set("plan",p);closeRec();renderRecettes();render()}
-    else if(a==="copier")copier();
-    else if(a==="importer")importer();}
+    else if(a==="copier"){const c=code();$("part-code").value=c;if(!await copierTexte(c,$("part-msg"),"Code copié. Colle-le dans un message à l'autre téléphone.","Le code est dans la case ci-dessous : sélectionne-le et copie-le."))$("part-code").select()}
+    else if(a==="importer")importer();
+    else if(a==="copier-liste")copierTexte(texteListe(),$("liste-msg"),"Liste copiée : colle-la dans Notes, dans un message, ou envoie-la à Claude pour remplir le Drive.","Copie impossible ici. Essaie depuis l'appli installée sur l'iPhone.");
+    else if(a==="sync-new"){const b=new Uint8Array(24);crypto.getRandomValues(b);const key=[...b].map(x=>"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"[x%56]).join("").slice(0,32);st.set("sync",{key});renderSync();pull()}
+    else if(a==="sync-join"){const key=$("sync-join").value.trim();if(!/^[A-Za-z0-9]{24,64}$/.test(key)){syncMsg("Ce code n'a pas le bon format : 32 lettres et chiffres.");return}st.set("sync",{key});localStorage.setItem("mm-ts","{}");renderSync();syncMsg("Récupération…");pull()}
+    else if(a==="copier-cle")copierTexte(st.get("sync",{}).key,$("sync-msg"),"Code copié : envoie-le à l'autre téléphone.","Sélectionne le code et copie-le.");
+    else if(a==="sync-off"){localStorage.removeItem("mm-sync");renderSync()}}
 });
 document.addEventListener("submit",e=>{
   e.preventDefault();
+  const wk=ymd(monday(week));
   if(e.target.id==="form-rec")saveForm(e.target);
-  if(e.target.id==="form-art"){const n=$("art-n").value.trim();if(!n)return;const a=st.get("articles"+week,[]);if(!a.includes(n))a.push(n);st.set("articles"+week,a);renderCourses();$("art-n").focus()}
+  if(e.target.id==="form-art"){const n=$("art-n").value.trim();if(!n)return;const a=st.get("articles:"+wk,[]);if(!a.includes(n))a.push(n);st.set("articles:"+wk,a);renderCourses();$("art-n").focus()}
+  if(e.target.id==="form-ticket"){const v=parseFloat(String($("ticket").value).replace(",","."));const tk=st.get("tickets",{});if(isNaN(v))delete tk[wk];else tk[wk]=Math.round(v*100)/100;st.set("tickets",tk);renderCourses()}
 });
-$("courses").addEventListener("change",e=>{const k=e.target.dataset.c;if(!k)return;const d=st.get("courses"+week,{});d[k]=e.target.checked;st.set("courses"+week,d);e.target.closest(".it").classList.toggle("ok",e.target.checked)});
+$("courses").addEventListener("change",e=>{const k=e.target.dataset.c;if(!k)return;const key="courses:"+ymd(monday(week)),d=st.get(key,{});d[k]=e.target.checked;st.set(key,d);e.target.closest(".it").classList.toggle("ok",e.target.checked)});
 $("prev").onclick=()=>{if(sel>0){sel--;render()}};$("next").onclick=()=>{if(sel<N-1){sel++;render()}};
-$("mid").onclick=()=>{sel=first();render()};
-$("w1").onclick=()=>{week=0;$("w1").classList.add("on");$("w2").classList.remove("on");renderCourses()};
-$("w2").onclick=()=>{week=1;$("w2").classList.add("on");$("w1").classList.remove("on");renderCourses()};
-if(week){$("w2").classList.add("on");$("w1").classList.remove("on")}
+$("mid").onclick=()=>{sel=Math.max(0,STRIP.findIndex(d=>d>=T0));render()};
 $("x").onclick=closeRec;$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeRec()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeRec();if($("sheet").classList.contains("open")||$("v-menus").classList.contains("hid")||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==="ArrowLeft"&&sel>0){sel--;render()}if(e.key==="ArrowRight"&&sel<N-1){sel++;render()}});
-initReglages();renderRecettes();renderChauffe();render();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull()});
+initReglages();renderRecettes();renderChauffe();render();pull();
 if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 }
 </script>
