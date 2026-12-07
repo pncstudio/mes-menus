@@ -1,6 +1,6 @@
 {
-  "name": "Mes menus",
-  "short_name": "Mes menus",
+  "name": "Meals of the week",
+  "short_name": "Meals of the week",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

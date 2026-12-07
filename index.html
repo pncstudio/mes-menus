@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Mes menus">
+<meta name="apple-mobile-web-app-title" content="Meals of the week">
 <meta name="theme-color" content="#fbe3ec">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Mes menus</title>
+<title>Meals of the week</title>
 <meta name="claude:search" content="Appli de menus pour deux qui planifie les dîners du lundi au vendredi sur deux semaines, les restes devenant les gamelles du lendemain midi. On peut changer un plat, ajouter ses recettes et ses articles de courses, et partager ses changements par un code, avec les recettes, la liste de courses par semaine et des idées de collations sucrées et saines. Menus anti-inflammatoires et petit budget, avec une phase du cycle estimée pour chaque jour. Interface rose pastel et bleue, façon appli mobile.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -83,6 +83,9 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
 .it span{flex:1}
 .it em{font-style:normal;color:var(--mute);white-space:nowrap}
 .it.ok span{text-decoration:line-through;color:var(--mute)}
+.foot{color:var(--acc2);margin:8px 0 0}
+.btn.photo{display:inline-block;margin-top:8px;cursor:pointer}
+.chk label{display:flex;gap:8px;align-items:center}
 .cg{font-size:20px;margin:22px 4px 10px}
 .rl{list-style:none;padding:0;margin:0}
 .rl li{display:flex;gap:12px;padding:10px 0}
@@ -135,7 +138,7 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
 <body>
 <div class="app">
   <section id="v-menus">
-    <div class="top"><h1>Mes menus</h1><span class="small">Les dîners</span></div>
+    <div class="top"><h1>Meals of the week</h1><span class="small">Les dîners</span></div>
     <div class="days" id="days"></div>
     <div class="nav"><button id="prev">← Hier</button><button class="mid" id="mid">Aujourd'hui</button><button id="next">Demain →</button></div>
     <div id="jour"></div>
@@ -167,6 +170,11 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
     <div class="card">
       <h3>Synchroniser vos deux téléphones</h3>
       <div id="sync-box"></div>
+    </div>
+    <div class="card">
+      <h3>Calendrier de l'iPhone</h3>
+      <p class="small">Les dîners, les sports, la préparation du dimanche et un rappel 2 h avant le dîner les soirs de foot, dans l'appli Calendrier. L'abonnement se met à jour tout seul.</p>
+      <div id="cal-box"></div>
     </div>
     <div class="card">
       <h3>Partage par code (sans Internet)</h3>
@@ -213,21 +221,21 @@ const F="Fruits et légumes",B="Viande et poisson",R="Frais",E="Épicerie",S="Su
 const REC={
 pr:{n:"Pâtes au pesto rosso, courgettes et mozzarella",d:"Pour vous deux",p:4,a:"Casserole + poêle",t:15,c:5,i:[["400 g de pâtes complètes","Pâtes complètes",400,"g",E],["1 pot de pesto rosso","Pesto rosso (pot 190 g)",1,"",E],["2 courgettes","Courgettes",2,"",F],["1 boule de mozzarella","Mozzarella",1,"",R],["Huile d'olive, sel, poivre","Huile d'olive",0,"",P]],s:["Fais cuire les pâtes.","Pendant ce temps, courgettes en demi-rondelles à la poêle avec un filet d'huile, 8 min.","Égoutte les pâtes en gardant un fond d'eau de cuisson, mélange avec le pesto, les courgettes et la mozzarella en morceaux.","2 boîtes au frigo pour demain midi."],h:"Micro-ondes 2 min avec 1 c. à soupe d'eau, ou froid en salade de pâtes."},
 pc:{g:"plaisir",n:"Poulet ou tenders veggie, pommes de terre et brocolis rôtis",d:"Viande : poulet · Végé : tenders veggie",p:4,a:"Airfryer Ninja 2 tiroirs",t:25,c:9.5,i:[["2 blancs de poulet (part viande)","Blancs de poulet",2,"",B],["1 boîte de tenders veggie Happyvore (part végé)","Tenders veggie Happyvore",1,"",R],["800 g de pommes de terre","Pommes de terre",800,"g",F],["1 sachet de brocolis surgelés (600 g)","Brocolis surgelés",600,"g",S],["2 c. à soupe d'huile d'olive","Huile d'olive",0,"",P],["2 c. à café de paprika, 1 de curcuma, ail en poudre, sel","Paprika, curcuma",0,"",P]],s:["Coupe le poulet en lanières et les pommes de terre en cubes.","Poulet avec un peu d'huile et les épices. Pommes de terre et brocolis avec le reste de l'huile et du sel.","Tiroir 1 : pommes de terre 200 °C, 22 min ; ajoute les brocolis à mi-cuisson.","Tiroir 2 : poulet 200 °C, 14 min. Lance avec la fonction Sync pour que les deux tiroirs finissent ensemble.","Les tenders veggie sont déjà cuits : 8 min à 200 °C dans le tiroir 2 une fois le poulet sorti, pendant que tu sers.","Ce soir 2 assiettes ; 2 boîtes au frigo pour demain midi, étiquetées viande et végé."],h:"Airfryer 180 °C, 5 min pour que poulet et tenders restent croustillants, ou micro-ondes 2 min."},
-dl:{g:"energie",n:"Dhal express de lentilles corail et épinards",d:"Pour vous deux",p:4,a:"Casserole",t:25,c:4,i:[["300 g de lentilles corail","Lentilles corail",300,"g",E],["1 oignon","Oignons",1,"",F],["2 gousses d'ail","Ail (gousses)",2,"",F],["1 boîte de tomates concassées","Tomates concassées",400,"g",E],["200 g d'épinards surgelés","Épinards surgelés",200,"g",S],["200 g de riz basmati","Riz basmati",200,"g",E],["Curcuma, cumin","Curcuma, cumin",0,"",P]],s:["Oignon et ail hachés revenus 3 min, puis les épices.","Lentilles rincées, tomates et 600 ml d'eau, 15 min à feu moyen. Riz à côté.","Épinards les 5 dernières minutes, sel, filet d'huile d'olive.","2 boîtes au frigo pour demain midi."],h:"Micro-ondes 2 min 30, remue à mi-temps."},
+dl:{fe:1,av:1,g:"energie",n:"Dhal express de lentilles corail et épinards",d:"Pour vous deux",p:4,a:"Casserole",t:25,c:4,i:[["300 g de lentilles corail","Lentilles corail",300,"g",E],["1 oignon","Oignons",1,"",F],["2 gousses d'ail","Ail (gousses)",2,"",F],["1 boîte de tomates concassées","Tomates concassées",400,"g",E],["200 g d'épinards surgelés","Épinards surgelés",200,"g",S],["200 g de riz basmati","Riz basmati",200,"g",E],["Curcuma, cumin","Curcuma, cumin",0,"",P]],s:["Oignon et ail hachés revenus 3 min, puis les épices.","Lentilles rincées, tomates et 600 ml d'eau, 15 min à feu moyen. Riz à côté.","Épinards les 5 dernières minutes, sel, filet d'huile d'olive.","2 boîtes au frigo pour demain midi."],h:"Micro-ondes 2 min 30, remue à mi-temps."},
 wr:{n:"Wraps poulet ou thon, crudités et fromage frais",d:"Viande : poulet · Végé : thon",p:4,a:"Poêle",t:15,c:9,i:[["8 tortillas complètes","Tortillas complètes",8,"",E],["2 blancs de poulet (part viande)","Blancs de poulet",2,"",B],["1 boîte de thon (part végé)","Thon au naturel (boîte)",1,"",E],["1 fromage frais type Saint Môret","Fromage frais",1,"",R],["1 sachet de carottes râpées","Carottes râpées",1,"",F],["1 concombre","Concombre",1,"",F],["1 salade","Salade",1,"",F],["Paprika, sel","Paprika, curcuma",0,"",P]],s:["Poulet en lanières à la poêle avec paprika et sel, 8 min.","Tartine les tortillas de fromage frais, ajoute salade, carottes, concombre en bâtonnets.","Poulet pour 4 wraps (part viande), thon émietté pour les 4 autres (part végé). Roule.","2 wraps chacun ce soir, 2 chacun emballés pour demain midi."],h:"Se mange froid. Pour un wrap chaud : airfryer 180 °C, 3 min."},
-om:{n:"Omelette épinards-feta et pommes de terre rôties",d:"Pour vous deux",p:2,a:"Airfryer + poêle",t:25,c:4.5,i:[["6 œufs","Œufs",6,"",R],["200 g d'épinards surgelés","Épinards surgelés",200,"g",S],["100 g de feta","Feta",100,"g",R],["600 g de pommes de terre","Pommes de terre",600,"g",F],["Huile d'olive, sel, poivre","Huile d'olive",0,"",P]],s:["Pommes de terre en quartiers avec un filet d'huile, airfryer 200 °C, 20 min (les 2 tiroirs si besoin).","Fais dégeler les épinards à la poêle, ajoute les œufs battus et la feta émiettée.","Cuis à feu doux 5 min, plie l'omelette et coupe-la en deux."],h:"À manger tout de suite."},
-pt:{g:"energie",n:"Pâtes complètes au thon, brocolis et citron",d:"Pour vous deux",p:4,a:"Casserole",t:15,c:5,i:[["320 g de pâtes complètes","Pâtes complètes",320,"g",E],["2 boîtes de thon au naturel","Thon au naturel (boîte)",2,"",E],["600 g de brocolis surgelés","Brocolis surgelés",600,"g",S],["2 citrons","Citrons",2,"",F],["2 gousses d'ail","Ail (gousses)",2,"",F],["Huile d'olive, sel, poivre","Huile d'olive",0,"",P]],s:["Cuis les pâtes, ajoute les brocolis dans la même eau 4 min avant la fin.","Égoutte, mélange avec le thon émietté, l'ail râpé, le zeste et le jus des citrons, un filet d'huile.","2 boîtes au frigo pour demain midi."],h:"Bon froid en salade, ou micro-ondes 2 min."},
+om:{fe:1,n:"Omelette épinards-feta et pommes de terre rôties",d:"Pour vous deux",p:2,a:"Airfryer + poêle",t:25,c:4.5,i:[["6 œufs","Œufs",6,"",R],["200 g d'épinards surgelés","Épinards surgelés",200,"g",S],["100 g de feta","Feta",100,"g",R],["600 g de pommes de terre","Pommes de terre",600,"g",F],["Huile d'olive, sel, poivre","Huile d'olive",0,"",P]],s:["Pommes de terre en quartiers avec un filet d'huile, airfryer 200 °C, 20 min (les 2 tiroirs si besoin).","Fais dégeler les épinards à la poêle, ajoute les œufs battus et la feta émiettée.","Cuis à feu doux 5 min, plie l'omelette et coupe-la en deux."],h:"À manger tout de suite."},
+pt:{av:1,g:"energie",n:"Pâtes complètes au thon, brocolis et citron",d:"Pour vous deux",p:4,a:"Casserole",t:15,c:5,i:[["320 g de pâtes complètes","Pâtes complètes",320,"g",E],["2 boîtes de thon au naturel","Thon au naturel (boîte)",2,"",E],["600 g de brocolis surgelés","Brocolis surgelés",600,"g",S],["2 citrons","Citrons",2,"",F],["2 gousses d'ail","Ail (gousses)",2,"",F],["Huile d'olive, sel, poivre","Huile d'olive",0,"",P]],s:["Cuis les pâtes, ajoute les brocolis dans la même eau 4 min avant la fin.","Égoutte, mélange avec le thon émietté, l'ail râpé, le zeste et le jus des citrons, un filet d'huile.","2 boîtes au frigo pour demain midi."],h:"Bon froid en salade, ou micro-ondes 2 min."},
 sa:{g:"energie",n:"Colin au citron, quinoa et haricots verts",d:"Pour vous deux",p:4,a:"Airfryer + casserole",t:20,c:7.5,i:[["4 filets de colin surgelés","Filets de colin surgelés",4,"",S],["300 g de quinoa","Quinoa",300,"g",E],["600 g de haricots verts surgelés","Haricots verts surgelés",600,"g",S],["2 citrons","Citrons",2,"",F],["Huile d'olive, herbes, sel","Huile d'olive",0,"",P]],s:["Rince le quinoa, cuis-le 12 min dans 2 fois son volume d'eau.","Tiroir 1 : colin avec un filet d'huile et les herbes, 190 °C, 12 min. Tiroir 2 : haricots verts, 200 °C, 12 min.","Arrose de citron. 2 portions au frigo, à manger froides en bowl."],h:"Froid en bowl, c'est meilleur. Sinon micro-ondes 1 min 30, une seule fois."},
-cu:{n:"Curry de pois chiches, chou-fleur et épinards",d:"Pour vous deux",p:4,a:"Casserole",t:25,c:5,i:[["2 boîtes de pois chiches","Pois chiches (boîte 400 g)",2,"",E],["600 g de chou-fleur surgelé","Chou-fleur surgelé",600,"g",S],["800 g de tomates concassées","Tomates concassées",800,"g",E],["1 yaourt nature","Yaourts nature",1,"",R],["200 g d'épinards surgelés","Épinards surgelés",200,"g",S],["2 oignons","Oignons",2,"",F],["300 g de riz basmati","Riz basmati",300,"g",E],["Curry, cumin","Curry",0,"",P]],s:["Fais revenir les oignons avec le curry et le cumin.","Ajoute le chou-fleur surgelé et les tomates, 12 min.","Pois chiches et épinards, encore 5 min. Hors du feu, le yaourt pour l'onctuosité. Cuis le riz.","2 boîtes au frigo pour demain midi."],h:"Micro-ondes 2 min 30, remue à mi-temps."},
+cu:{fe:1,av:1,n:"Curry de pois chiches, chou-fleur et épinards",d:"Pour vous deux",p:4,a:"Casserole",t:25,c:5,i:[["2 boîtes de pois chiches","Pois chiches (boîte 400 g)",2,"",E],["600 g de chou-fleur surgelé","Chou-fleur surgelé",600,"g",S],["800 g de tomates concassées","Tomates concassées",800,"g",E],["1 yaourt nature","Yaourts nature",1,"",R],["200 g d'épinards surgelés","Épinards surgelés",200,"g",S],["2 oignons","Oignons",2,"",F],["300 g de riz basmati","Riz basmati",300,"g",E],["Curry, cumin","Curry",0,"",P]],s:["Fais revenir les oignons avec le curry et le cumin.","Ajoute le chou-fleur surgelé et les tomates, 12 min.","Pois chiches et épinards, encore 5 min. Hors du feu, le yaourt pour l'onctuosité. Cuis le riz.","2 boîtes au frigo pour demain midi."],h:"Micro-ondes 2 min 30, remue à mi-temps."},
 qd:{g:"plaisir",n:"Quesadillas haricots rouges et fromage",d:"Pour vous deux",p:4,a:"Poêle",t:20,c:7,i:[["8 tortillas complètes","Tortillas complètes",8,"",E],["2 boîtes de haricots rouges","Haricots rouges (boîte 400 g)",2,"",E],["200 g d'emmental râpé","Emmental râpé",200,"g",R],["1 poivron rouge","Poivrons rouges",1,"",F],["1 oignon","Oignons",1,"",F],["1 salade","Salade",1,"",F],["Cumin, paprika","Cumin, paprika",0,"",P]],s:["Poivron et oignon en dés à la poêle 5 min, ajoute les haricots égouttés et les épices, écrase grossièrement.","Sur une tortilla : la garniture, du fromage, une 2e tortilla par-dessus.","Poêle sèche 2 min par face, coupe en 4. Avec la salade.","2 quesadillas au frigo pour demain midi."],h:"Airfryer 180 °C, 4 min pour qu'elles restent croustillantes (le micro-ondes les ramollit), ou poêle à sec."},
-gn:{g:"plaisir",n:"Gnocchis poêlés, épinards et parmesan",d:"Pour vous deux",p:2,a:"Poêle",t:15,c:3.5,i:[["500 g de gnocchis","Gnocchis",500,"g",R],["300 g d'épinards surgelés","Épinards surgelés",300,"g",S],["2 gousses d'ail","Ail (gousses)",2,"",F],["40 g de parmesan","Parmesan",40,"g",R],["Huile d'olive, poivre","Huile d'olive",0,"",P]],s:["Gnocchis à la poêle avec un filet d'huile, 8 min, jusqu'à ce qu'ils dorent.","Ajoute l'ail et les épinards, 5 min.","Parmesan et poivre au moment de servir."],h:"À manger tout de suite."},
+gn:{fe:1,g:"plaisir",n:"Gnocchis poêlés, épinards et parmesan",d:"Pour vous deux",p:2,a:"Poêle",t:15,c:3.5,i:[["500 g de gnocchis","Gnocchis",500,"g",R],["300 g d'épinards surgelés","Épinards surgelés",300,"g",S],["2 gousses d'ail","Ail (gousses)",2,"",F],["40 g de parmesan","Parmesan",40,"g",R],["Huile d'olive, poivre","Huile d'olive",0,"",P]],s:["Gnocchis à la poêle avec un filet d'huile, 8 min, jusqu'à ce qu'ils dorent.","Ajoute l'ail et les épinards, 5 min.","Parmesan et poivre au moment de servir."],h:"À manger tout de suite."},
 fr:{n:"Ce qu'il reste dans ton frigo",d:"Pour vous deux",p:2,a:"Comme vous voulez",t:10,c:0,i:[],s:["Finis ce qui traîne avant les courses : légumes à cuire, restes de riz, œufs.","Idée : tout dans une poêle avec des œufs, ou en tartines de pain complet."],h:"Finis ce qui reste du week-end avant les nouvelles courses."},
-ce:{g:"energie",n:"Chili sin carne express",d:"Pour vous deux",p:4,a:"Casserole",t:25,c:5,i:[["2 boîtes de haricots rouges","Haricots rouges (boîte 400 g)",2,"",E],["1 boîte de tomates concassées","Tomates concassées",400,"g",E],["1 oignon","Oignons",1,"",F],["1 poivron rouge","Poivrons rouges",1,"",F],["2 gousses d'ail","Ail (gousses)",2,"",F],["250 g de riz complet","Riz complet",250,"g",E],["Cumin, paprika fumé, origan","Cumin, paprika",0,"",P]],s:["Lance le riz.","Oignon, ail et poivron en dés revenus 5 min, puis les épices.","Tomates et haricots rincés, 15 min à feu moyen. Sel.","2 boîtes au frigo pour demain midi."],h:"Micro-ondes 2 min 30, remue à mi-temps."},
-to:{n:"Tortilla espagnole, pommes de terre et oignons",d:"Pour vous deux",p:4,a:"Poêle + four",t:25,c:4,i:[["8 œufs","Œufs",8,"",R],["800 g de pommes de terre","Pommes de terre",800,"g",F],["2 oignons","Oignons",2,"",F],["1 salade","Salade",1,"",F],["Huile d'olive, sel","Huile d'olive",0,"",P]],s:["Pommes de terre en fines rondelles et oignons émincés, 12 min à la poêle couverte avec un filet d'huile.","Verse les œufs battus salés par-dessus, 8 min à feu doux.","Finis 4 min sous le grill du four pour cuire le dessus. Avec la salade.","2 parts au frigo pour demain midi."],h:"Se mange froide, c'est même meilleur. Sinon micro-ondes 1 min."},
+ce:{fe:1,av:1,g:"energie",n:"Chili sin carne express",d:"Pour vous deux",p:4,a:"Casserole",t:25,c:5,i:[["2 boîtes de haricots rouges","Haricots rouges (boîte 400 g)",2,"",E],["1 boîte de tomates concassées","Tomates concassées",400,"g",E],["1 oignon","Oignons",1,"",F],["1 poivron rouge","Poivrons rouges",1,"",F],["2 gousses d'ail","Ail (gousses)",2,"",F],["250 g de riz complet","Riz complet",250,"g",E],["Cumin, paprika fumé, origan","Cumin, paprika",0,"",P]],s:["Lance le riz.","Oignon, ail et poivron en dés revenus 5 min, puis les épices.","Tomates et haricots rincés, 15 min à feu moyen. Sel.","2 boîtes au frigo pour demain midi."],h:"Micro-ondes 2 min 30, remue à mi-temps."},
+to:{av:1,n:"Tortilla espagnole, pommes de terre et oignons",d:"Pour vous deux",p:4,a:"Poêle + four",t:25,c:4,i:[["8 œufs","Œufs",8,"",R],["800 g de pommes de terre","Pommes de terre",800,"g",F],["2 oignons","Oignons",2,"",F],["1 salade","Salade",1,"",F],["Huile d'olive, sel","Huile d'olive",0,"",P]],s:["Pommes de terre en fines rondelles et oignons émincés, 12 min à la poêle couverte avec un filet d'huile.","Verse les œufs battus salés par-dessus, 8 min à feu doux.","Finis 4 min sous le grill du four pour cuire le dessus. Avec la salade.","2 parts au frigo pour demain midi."],h:"Se mange froide, c'est même meilleur. Sinon micro-ondes 1 min."},
 bg:{g:"plaisir",n:"Burgers maison et potatoes",d:"Viande : steak · Végé : galette veggie",p:2,a:"Airfryer Ninja 2 tiroirs",t:20,c:7,i:[["1 steak haché 5 % (part viande)","Steak haché 5 %",1,"",B],["1 galette végétale (part végé)","Galettes végétales",1,"",R],["2 pains à burger complets","Pains à burger complets",2,"",E],["1 tomate","Tomates",1,"",F],["1 salade","Salade",1,"",F],["500 g de potatoes surgelées","Potatoes surgelées",500,"g",S]],s:["Tiroir 1 : potatoes 200 °C, 18 min. Tiroir 2 : steak 180 °C, 8 min, et galette veggie 10 min. Sync pour finir ensemble.","Toaste les pains 2 min dans un tiroir.","Monte les burgers avec salade et tomate."],h:"À manger tout de suite."},
 pn:{g:"plaisir",n:"Poisson pané, purée maison et haricots verts",d:"Pour vous deux",p:4,a:"Airfryer + casserole",t:25,c:7,i:[["4 filets de colin pané surgelés","Colin pané surgelé",4,"",S],["1 kg de pommes de terre","Pommes de terre",1000,"g",F],["200 ml de lait","Lait",200,"ml",R],["600 g de haricots verts surgelés","Haricots verts surgelés",600,"g",S],["Beurre, sel, muscade","Beurre",0,"",P]],s:["Pommes de terre en morceaux dans l'eau bouillante salée, 18 min.","Tiroir 1 : poisson pané 200 °C, 14 min. Tiroir 2 : haricots verts avec un filet d'huile, 200 °C, 12 min.","Écrase les pommes de terre avec le lait chaud et un peu de beurre.","2 boîtes au frigo pour demain midi."],h:"Purée et haricots au micro-ondes 2 min, poisson à l'airfryer 180 °C, 4 min pour qu'il reste croustillant."},
-lv:{n:"Lentilles vertes aux carottes, saucisses ou œufs mollets",d:"Viande : saucisses · Végé : œufs mollets",p:4,a:"Casserole",t:20,c:6,i:[["2 bocaux de lentilles vertes cuisinées","Lentilles vertes (bocal 500 g)",2,"",E],["3 carottes","Carottes",3,"",F],["1 oignon","Oignons",1,"",F],["4 saucisses de volaille (part viande)","Saucisses de volaille",4,"",B],["4 œufs (part végé)","Œufs",4,"",R],["Thym, laurier","Thym",0,"",P]],s:["Carottes en rondelles et oignon revenus 5 min, ajoute les lentilles et un verre d'eau, 10 min.","Saucisses à la poêle 10 min.","Œufs mollets : 6 min dans l'eau bouillante, puis eau froide, écale.","2 boîtes au frigo pour demain midi, une avec saucisses, une avec œufs."],h:"Micro-ondes 2 min 30. L'œuf se mange froid ou 20 s à part."},
-tb:{g:"energie",n:"Taboulé de pois chiches, concombre et feta",d:"Pour vous deux",p:4,a:"Bouilloire",t:15,c:5,i:[["250 g de semoule complète","Semoule complète",250,"g",E],["1 boîte de pois chiches","Pois chiches (boîte 400 g)",1,"",E],["1 concombre","Concombre",1,"",F],["3 tomates","Tomates",3,"",F],["150 g de feta","Feta",150,"g",R],["2 citrons","Citrons",2,"",F],["1 bouquet de persil","Persil",1,"",F],["Huile d'olive, sel, cumin","Huile d'olive",0,"",P]],s:["Verse 300 ml d'eau bouillante salée sur la semoule, couvre 5 min, égraine.","Ajoute les pois chiches rincés, le concombre et les tomates en dés, le persil haché.","Jus des citrons, huile d'olive, cumin, puis la feta émiettée.","2 boîtes au frigo pour demain midi."],h:"Se mange froid."},
+lv:{fe:1,av:1,n:"Lentilles vertes aux carottes, saucisses ou œufs mollets",d:"Viande : saucisses · Végé : œufs mollets",p:4,a:"Casserole",t:20,c:6,i:[["2 bocaux de lentilles vertes cuisinées","Lentilles vertes (bocal 500 g)",2,"",E],["3 carottes","Carottes",3,"",F],["1 oignon","Oignons",1,"",F],["4 saucisses de volaille (part viande)","Saucisses de volaille",4,"",B],["4 œufs (part végé)","Œufs",4,"",R],["Thym, laurier","Thym",0,"",P]],s:["Carottes en rondelles et oignon revenus 5 min, ajoute les lentilles et un verre d'eau, 10 min.","Saucisses à la poêle 10 min.","Œufs mollets : 6 min dans l'eau bouillante, puis eau froide, écale.","2 boîtes au frigo pour demain midi, une avec saucisses, une avec œufs."],h:"Micro-ondes 2 min 30. L'œuf se mange froid ou 20 s à part."},
+tb:{fe:1,av:1,g:"energie",n:"Taboulé de pois chiches, concombre et feta",d:"Pour vous deux",p:4,a:"Bouilloire",t:15,c:5,i:[["250 g de semoule complète","Semoule complète",250,"g",E],["1 boîte de pois chiches","Pois chiches (boîte 400 g)",1,"",E],["1 concombre","Concombre",1,"",F],["3 tomates","Tomates",3,"",F],["150 g de feta","Feta",150,"g",R],["2 citrons","Citrons",2,"",F],["1 bouquet de persil","Persil",1,"",F],["Huile d'olive, sel, cumin","Huile d'olive",0,"",P]],s:["Verse 300 ml d'eau bouillante salée sur la semoule, couvre 5 min, égraine.","Ajoute les pois chiches rincés, le concombre et les tomates en dés, le persil haché.","Jus des citrons, huile d'olive, cumin, puis la feta émiettée.","2 boîtes au frigo pour demain midi."],h:"Se mange froid."},
 gb:{n:"Galettes de sarrasin œuf-fromage",d:"Viande : jambon · Végé : champignons",p:2,a:"Poêle",t:15,c:5,i:[["4 galettes de sarrasin","Galettes de sarrasin",4,"",R],["4 œufs","Œufs",4,"",R],["100 g d'emmental râpé","Emmental râpé",100,"g",R],["2 tranches de jambon (part viande)","Jambon",2,"",B],["250 g de champignons (part végé)","Champignons",250,"g",F],["1 salade","Salade",1,"",F]],s:["Champignons émincés à la poêle 6 min, réserve.","Galette dans la poêle chaude, fromage, un œuf au centre, jambon ou champignons autour.","Replie les bords quand le blanc est pris, 3 à 4 min. Avec la salade."],h:"À manger tout de suite."},
 ov:{n:"Overnight oats pomme-cannelle",d:"Pour vous deux",p:2,a:"Sans cuisson",t:5,c:1.3,i:[["100 g de flocons d'avoine","Flocons d'avoine",100,"g",E],["2 yaourts nature","Yaourts nature",2,"",R],["200 ml de lait","Lait",200,"ml",R],["1 pomme râpée","Pommes",1,"",F],["Cannelle","Cannelle",0,"",P]],s:["La veille au soir, mélange tout et répartis dans 2 bocaux.","Frigo toute la nuit, c'est prêt au réveil."],h:"Se mange froid."}
 };
@@ -249,12 +257,12 @@ const PHASES={r:"Règles : plats chauds et riches en fer, lentilles et épinards
 const BUDGET_MOIS=250,BUDGET=BUDGET_MOIS*12/52,CIBLE=45;
 const SYNC_URL="https://mes-menus-sync.billowing-math-c8b4.workers.dev";
 const D0=new Date(2026,11,7);
-const FIXE={0:["pr","pc","dl","wr","om"],1:["pt","sa","cu","qd","gn"]};
+const FIXE={0:["pr","pc","dl","wr","om"]};
 const JS=["dim","lun","mar","mer","jeu","ven","sam"],JL=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],MO=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LOCAL=["sync","ts","v3"];
 const st={get(k,d){try{const v=localStorage.getItem("mm-"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
-  set(k,v,remote){try{localStorage.setItem("mm-"+k,JSON.stringify(v));if(k==="notes"||k==="recs"||k==="semaines")for(const w in cache)delete cache[w];if(!remote&&!LOCAL.includes(k)){const t=st.get("ts",{});t[k]=Date.now();localStorage.setItem("mm-ts",JSON.stringify(t));pushLater()}}catch(e){}}};
+  set(k,v,remote){try{localStorage.setItem("mm-"+k,JSON.stringify(v));if(["notes","recs","semaines","restes","cyc"].includes(k))for(const w in cache)delete cache[w];if(!remote&&!LOCAL.includes(k)){const t=st.get("ts",{});t[k]=Date.now();localStorage.setItem("mm-ts",JSON.stringify(t));pushLater()}}catch(e){}}};
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const now=new Date(),T0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
@@ -283,7 +291,8 @@ function genWeek(w){
   if(cache[w])return cache[w];
   const nt=notes(),prev=new Set(w>0?genWeek(w-1):[]);
   const pool=Object.keys({...REC,...recs()}).filter(id=>id!=="fr"&&id!=="ov"&&nt[id]!==-1);
-  const wt=id=>(nt[id]===1?3:1)*(prev.has(id)?0.05:1);
+  const rs=st.get("restes",[]),regl=[0,1,2,3,4].filter(k=>phaseL(addD(monday(w),k))==="r").length;
+  const wt=id=>(nt[id]===1?3:1)*(prev.has(id)?0.05:1)*(RC(id).i.some(x=>rs.includes(x[1]))?3:1);
   const big=pool.filter(id=>RC(id).p>=4),r=rng(w*7919+pool.length*31+Object.keys(nt).length);
   const pick=(list,taken,bonus)=>{const c=list.filter(x=>!taken.includes(x));let tot=c.reduce((a,x)=>a+wt(x)*(bonus?bonus(x):1),0),v=r()*tot;for(const x of c){v-=wt(x)*(bonus?bonus(x):1);if(v<=0)return x}return c[0]};
   let best=null,bc=1e9;
@@ -292,12 +301,13 @@ function genWeek(w){
     const f=pick(pool,t,x=>RC(x).p<=2?3:1);if(f)t.push(f);
     if(t.length<5)continue;
     const cost=t.reduce((a,x)=>a+(+RC(x).c||0),0),m=t.filter(meat).length;
-    const gm=(t.some(x=>RC(x).g==="plaisir")?0:1)+(t.some(x=>RC(x).g==="energie")?0:1);
+    const gm=(t.some(x=>RC(x).g==="plaisir")?0:1)+(t.some(x=>RC(x).g==="energie")?0:1)+(t.slice(0,4).filter(x=>RC(x).av).length<2?1:0)+(regl>=2&&t.filter(x=>RC(x).fe).length<3?1:0);
     if(cost<=CIBLE&&m<=2&&!gm){best=t;break}
     if(cost+m*3+gm*20<bc){bc=cost+m*3+gm*20;best=t}
   }
   best=best||["pr","pc","dl","wr","om"];
-  {const e=best.findIndex(x=>RC(x).g==="energie");if(e===0||e===3)[best[e],best[1]]=[best[1],best[e]]}
+  // mardi et mercredi (foot) : d'abord les plats qui se préparent d'avance, puis les plats énergie
+  {const f4=best.slice(0,4),sc=x=>(RC(x).av?2:0)+(RC(x).g==="energie"?1:0),o=[...f4].sort((a,b)=>sc(b)-sc(a)),rest=f4.filter(x=>x!==o[0]&&x!==o[1]);best=[rest[0],o[0],o[1],rest[1],best[4]]}
   if(w<=W_NOW){froz[wk]=best;st.set("semaines",froz)}
   return cache[w]=best;
 }
@@ -313,11 +323,9 @@ const $=id=>document.getElementById(id);
 const ICON='<svg viewBox="0 0 24 24"><path d="M8 4c-1 2 1 3 0 5M12 4c-1 2 1 3 0 5M16 4c-1 2 1 3 0 5"/><path d="M4 13h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/></svg>';
 const UP='<svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.6 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"/></svg>';
 const DOWN='<svg viewBox="0 0 24 24" style="transform:rotate(180deg)"><path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.6 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"/></svg>';
-function phase(d){
-  const c=st.get("cyc",{on:true,d:"2026-11-30",l:28});if(!c.on||!c.d)return"";
-  const [y,m,dd]=c.d.split("-").map(Number);const j=((Math.round((d-new Date(y,m-1,dd))/864e5))%c.l+c.l)%c.l+1;
-  const ov=c.l-14;return`Jour ${j} du cycle · `+PHASES[j<=5?"r":j<ov-1?"f":j<=ov+1?"o":"l"];
-}
+function cycJ(d){const c=st.get("cyc",{on:true,d:"2026-11-30",l:28});if(!c.on||!c.d)return null;const [y,m,dd]=c.d.split("-").map(Number);const j=((Math.round((d-new Date(y,m-1,dd))/864e5))%c.l+c.l)%c.l+1,ov=c.l-14;return{j,p:j<=5?"r":j<ov-1?"f":j<=ov+1?"o":"l"}}
+const phaseL=d=>(cycJ(d)||{}).p||"";
+function phase(d){const c=cycJ(d);return c?`Jour ${c.j} du cycle · `+PHASES[c.p]:""}
 function note(id,d){
   const r=RC(id),fri=d.getDay()===5;
   if(r.p>2&&!fri)return`${r.t} min, ${r.a}. 4 portions : 2 assiettes ce soir, 2 gamelles pour demain midi, une chacun.`;
@@ -332,7 +340,7 @@ function meal(d){
   const k=dkey(d),id=dinner(d);
   if(id==="-"){const u=st.get("decal",{})[k];return`<div class="card"><div class="lab">Ce soir</div><h3>Pas de cuisine ce soir</h3><p class="small">${u?"Vous mangez dehors : le plat a été décalé.":"Rien de prévu ce soir."}</p><div class="btns">${u?`<button class="lnk" data-act="annuler-dehors">Annuler (remettre comme avant)</button>`:""}<button class="lnk" data-act="changer">Choisir un plat</button></div></div>`}
   const r=RC(id),mod=plan()[k]!=null&&plan()[k]===id,fait=!!st.get("faits",{})[k];
-    return`<div class="card"><div class="lab">Ce soir${mod?" · plat changé":""}</div>${r.g?`<span class="tag ${r.g}">${r.g==="plaisir"?"Plaisir":"Énergie"}</span>`:""}<h3>${esc(r.n)}</h3>${r.d&&r.d!=="Pour vous deux"?`<span class="tag">${esc(r.d)}</span>`:""}<div class="note">${ICON}<span>${esc(note(id,d))}</span></div><div class="btns">${r.i.length||r.s.length?`<button class="lnk" data-r="${esc(id)}">Voir la recette ›</button>`:""}<button class="chip${fait?" on":""}" data-act="fait">${fait?"✓ Plat fait":"Plat fait ?"}</button><button class="lnk" data-act="dehors">On mange dehors, décaler</button><button class="lnk" data-act="changer">Changer ce plat</button></div>${id!=="fr"?avis(id):""}</div>`;
+    return`<div class="card"><div class="lab">Ce soir${mod?" · plat changé":""}</div>${r.g?`<span class="tag ${r.g}">${r.g==="plaisir"?"Plaisir":"Énergie"}</span>`:""}<h3>${esc(r.n)}</h3>${r.d&&r.d!=="Pour vous deux"?`<span class="tag">${esc(r.d)}</span>`:""}<div class="note">${ICON}<span>${esc(note(id,d))}</span></div>${phaseL(d)==="r"&&r.fe?`<span class="tag">Riche en fer</span>`:""}${(SPORT[d.getDay()]||[]).includes("Foot le soir")?`<p class="small foot">Soir de foot : ${r.av?"ce plat se prépare d'avance (la veille ou avant de partir), il n'y a plus qu'à réchauffer en rentrant.":"prépare-le avant de partir, ou prends un plat qui se réchauffe avec « Changer ce plat »."}</p>`:""}<div class="btns">${r.i.length||r.s.length?`<button class="lnk" data-r="${esc(id)}">Voir la recette ›</button>`:""}<button class="chip${fait?" on":""}" data-act="fait">${fait?"✓ Plat fait":"Plat fait ?"}</button><button class="lnk" data-act="dehors">On mange dehors, décaler</button><button class="lnk" data-act="changer">Changer ce plat</button></div>${id!=="fr"?avis(id):""}</div>`;
 }
 function renderDays(){
   const fa=st.get("faits",{});$("days").innerHTML=STRIP.map((d,i)=>`<button class="day${i===sel?" on":""}${fa[dkey(d)]?" fait":""}${dinner(d)==="-"?" off":""}${+d===+T0?" today":""}${d.getDay()===1&&i?" lundi":""}" data-d="${i}" aria-label="${JL[d.getDay()]} ${d.getDate()}"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`).join("");
@@ -347,7 +355,7 @@ function renderJour(){
   if(g)h+=`<p class="pdj">Ce midi, chacun sa gamelle d'hier soir : ${esc(RC(g).n.split(",")[0].toLowerCase())}. ${esc(RC(g).h)}</p>`;
   $("jour").innerHTML=h;
 }
-function render(){const c=STRIP[sel];buildStrip();sel=Math.max(0,STRIP.findIndex(d=>+d===+c));if(sel<0)sel=0;renderDays();renderJour()}
+function render(){majCalendrier();const c=STRIP[sel];buildStrip();sel=Math.max(0,STRIP.findIndex(d=>+d===+c));if(sel<0)sel=0;renderDays();renderJour()}
 function sheet(html){$("pan").innerHTML=html;$("sheet").classList.add("open");$("pan").scrollTop=0;$("x").focus()}
 function closeRec(){$("sheet").classList.remove("open")}
 function openRec(id){
@@ -401,13 +409,15 @@ function openForm(id){
   <div class="f"><label for="fr-a">Appareil</label><input id="fr-a" value="${esc(r.a)}" placeholder="Airfryer, poêle, casserole…"></div>
   <div class="f"><label for="fr-i">Ingrédients, un par ligne</label><textarea id="fr-i" rows="6" placeholder="400 g de pâtes complètes&#10;2 courgettes&#10;1 pot de pesto rosso">${esc(r.i.map(x=>x[0]).join("\n"))}</textarea><span class="small">Commence par la quantité : ils partent tout seuls dans la liste de courses.</span></div>
   <div class="f"><label for="fr-s">Étapes, une par ligne</label><textarea id="fr-s" rows="5">${esc(r.s.join("\n"))}</textarea></div>
+  <div class="f"><label for="fr-g">Type de plat</label><select id="fr-g"><option value="">Normal</option><option value="plaisir"${r.g==="plaisir"?" selected":""}>Plaisir (réconfortant)</option><option value="energie"${r.g==="energie"?" selected":""}>Énergie</option></select></div>
+  <div class="f chk"><label><input type="checkbox" id="fr-av"${r.av?" checked":""}> Se prépare d'avance (idéal les soirs de foot)</label></div>
   <div class="f"><label for="fr-h">Pour réchauffer la gamelle</label><input id="fr-h" value="${esc(r.h)}" placeholder="Micro-ondes 2 min"></div>
   <div class="btns"><button class="btn pri" type="submit">${id?"Enregistrer":"Ajouter la recette"}</button></div></form>`);
 }
 function saveForm(f){
   const all=recs(),id=f.dataset.id||"u"+Date.now().toString(36);
   const lines=v=>v.split("\n").map(x=>x.trim()).filter(Boolean);
-  all[id]={n:$("fr-n").value.trim()||"Sans nom",d:$("fr-d").value.trim()||"Pour vous deux",p:Math.max(1,parseInt($("fr-p").value)||4),t:Math.max(1,parseInt($("fr-t").value)||20),c:parseFloat(String($("fr-c").value).replace(",","."))||0,a:$("fr-a").value.trim()||"Cuisine",i:lines($("fr-i").value).map(parseIng).filter(Boolean),s:lines($("fr-s").value),h:$("fr-h").value.trim()};
+  all[id]={n:$("fr-n").value.trim()||"Sans nom",d:$("fr-d").value.trim()||"Pour vous deux",p:Math.max(1,parseInt($("fr-p").value)||4),t:Math.max(1,parseInt($("fr-t").value)||20),c:parseFloat(String($("fr-c").value).replace(",","."))||0,a:$("fr-a").value.trim()||"Cuisine",i:lines($("fr-i").value).map(parseIng).filter(Boolean),s:lines($("fr-s").value),h:$("fr-h").value.trim(),g:$("fr-g").value||undefined,av:$("fr-av").checked?1:undefined};
   st.set("recs",all);renderRecettes();openRec(id);
 }
 const wdays=w=>[0,1,2,3,4,5,6].map(k=>addD(monday(w),k)).filter(d=>dinner(d)!=="-");
@@ -420,10 +430,22 @@ function liste(w){
   return agg;
 }
 const fmtQ=o=>{if(!o.q)return"";if(o.u==="g"&&o.q>=1000)return(o.q/1000).toString().replace(".",",")+" kg";if(o.u==="ml"&&o.q>=1000)return(o.q/1000).toString().replace(".",",")+" l";return(Math.ceil(o.q*2)/2).toString().replace(".",",")+(o.u?" "+o.u:"")};
+// écart moyen entre vos tickets et l'estimation des dîners (petit-déj, goûters, articles en plus)
+function extra(){const tk=st.get("tickets",{}),e=Object.keys(tk).map(k=>+tk[k]-weekCost(weekOf(new Date(k+"T00:00")))).filter(x=>!isNaN(x));return e.length?Math.max(0,e.reduce((a,b)=>a+b,0)/e.length):5}
+function prepDimanche(w){
+  const ds=wdays(w).filter(d=>!weekend(d)),ids=ds.map(d=>dinner(d)),l=[];
+  const leg=[...new Set(ids.flatMap(id=>RC(id).i.filter(x=>x[4]===F&&!/salade|pomme de terre|pommes de terre|avocat|citron|râpé|^pommes$/i.test(x[1])).map(x=>x[1].toLowerCase().replace(/\s*\(.*\)/,""))))];
+  if(leg.length)l.push("Laver et couper : "+leg.join(", ")+". Dans des boîtes au frigo, ça tient 4 jours.");
+  const cuis=[...new Set(ids.flatMap(id=>RC(id).i.filter(x=>/riz|quinoa|boulgour/i.test(x[1])).map(x=>x[1].toLowerCase())))];
+  if(cuis.length)l.push("Cuire d'avance : "+cuis.join(", ")+". Ça se garde 4 jours au frigo.");
+  ds.forEach(d=>{const r=RC(dinner(d));if((SPORT[d.getDay()]||[]).includes("Foot le soir")&&r.av)l.push(`${JL[d.getDay()]} soir de foot : ${r.n.split(",")[0].toLowerCase()} peut être fait la veille.`)});
+  l.push("Goûters : une fournée de pancakes banane (onglet Collations).");
+  return l;
+}
 function moisResume(){
   const m=T0.getMonth(),y=T0.getFullYear(),tk=st.get("tickets",{});let spent=0,est=0;
   for(let w=0;w<60;w++){const mo=monday(w);if(mo.getFullYear()>y||(mo.getFullYear()===y&&mo.getMonth()>m))break;if(mo.getMonth()!==m||mo.getFullYear()!==y)continue;
-    const v=tk[ymd(mo)];if(v!=null)spent+=+v;else if(w>=W_NOW)est+=weekCost(w)+5}
+    const v=tk[ymd(mo)];if(v!=null)spent+=+v;else if(w>=W_NOW)est+=weekCost(w)+extra()}
   return{spent,est,mois:MO[m]};
 }
 function renderCourses(){
@@ -433,18 +455,50 @@ function renderCourses(){
   const ms=moisResume(),tot=Math.round(ms.spent)+Math.round(ms.est);
   const d0=monday(week),d4=addD(d0,4);
   let h=`<div class="card"><div class="tot"><span>Courses estimées<br><span class="small">du lundi ${d0.getDate()} au vendredi ${d4.getDate()} ${MO[d4.getMonth()]}, prix Leclerc estimés</span></span><b>${fmtE(cost)}</b></div><div class="small">${wdays(week).length} dîners pour vous deux, gamelles du lendemain midi comprises. Vos articles ajoutés ne sont pas comptés.</div>
-  <form id="form-ticket" class="add"><label for="ticket" class="small">Montant du ticket Leclerc de cette semaine</label><div class="addrow"><input id="ticket" inputmode="decimal" autocomplete="off" placeholder="Ex. 41,80" value="${tk[wk]!=null?esc(tk[wk]):""}"><button class="btn pri" type="submit">Enregistrer</button></div></form>
+  <form id="form-ticket" class="add"><label for="ticket" class="small">Montant du ticket Leclerc de cette semaine</label><div class="addrow"><input id="ticket" inputmode="decimal" autocomplete="off" placeholder="Ex. 41,80" value="${tk[wk]!=null?esc(tk[wk]):""}"><button class="btn pri" type="submit">Enregistrer</button></div><label class="btn photo" for="ticket-photo">Lire le ticket en photo</label><input type="file" id="ticket-photo" accept="image/*" class="hid"><span class="small" id="ticket-msg" aria-live="polite"></span></form>
   <div class="mois"><div class="small"><b>En ${ms.mois} :</b> ${fmtE(ms.spent)} dépensés${ms.est?`, environ ${fmtE(ms.est)} encore prévus`:""} sur ${BUDGET_MOIS} €.</div><div class="bar"><i style="width:${Math.min(100,ms.spent/BUDGET_MOIS*100).toFixed(1)}%"></i><s style="width:${Math.min(100-Math.min(100,ms.spent/BUDGET_MOIS*100),ms.est/BUDGET_MOIS*100).toFixed(1)}%"></s></div><div class="small">${tot<=BUDGET_MOIS?`Fin de mois estimée : ${fmtE(tot)}, il resterait environ ${fmtE(BUDGET_MOIS-tot)} pour les petits-déj, goûters et week-ends.`:`Fin de mois estimée : ${fmtE(tot)}, soit ${fmtE(tot-BUDGET_MOIS)} au-dessus. Change un plat cher pour un moins cher.`}</div></div></div>`;
-  h+=`<div class="btns" style="margin:4px 0 8px"><button class="btn" data-act="copier-liste">Copier la liste</button></div><p class="small" id="liste-msg" aria-live="polite"></p>`;
+  const rs=st.get("restes",[]),ex=extra(),nk=Object.keys(tk).length,pd=prepDimanche(week);
+  h+=`<div class="card"><h3>Préparation du dimanche (20 min)</h3><ul class="rl">${pd.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  const tousArt=[...new Set(Object.values({...REC,...recs()}).flatMap(r=>r.i.map(x=>x[1])))].sort((a,b)=>a.localeCompare(b,"fr"));
+  h+=`<div class="card"><h3>À finir à la maison</h3><p class="small">Ce qui est entamé (pesto, feta, épinards…) : les plats qui l'utilisent reviennent plus souvent, et la liste vous le signale.</p><form id="form-reste" class="add"><div class="addrow"><input id="reste-n" list="arts" placeholder="Pesto rosso" autocomplete="off"><button class="btn pri" type="submit">Ajouter</button></div><datalist id="arts">${tousArt.map(a=>`<option value="${esc(a)}">`).join("")}</datalist></form>`+
+    rs.map((n,j)=>{const ids=Object.keys({...REC,...recs()}).filter(id=>id!=="ov"&&RC(id).i.some(x=>x[1]===n)).slice(0,2);return`<div class="it"><label>${esc(n)}${ids.length?`<br><span class="small">Idée : ${ids.map(id=>`<button class="lnk" data-r="${esc(id)}">${esc(RC(id).n.split(",")[0])}</button>`).join(" ou ")}</span>`:""}</label><button class="del" data-reste="${j}" aria-label="Fini : ${esc(n)}">×</button></div>`}).join("")+`</div>`;
+  if(nk)h+=`<p class="small">${nk>1?`D'après vos ${nk} tickets`:"D'après votre ticket"}, vous dépensez en moyenne ${fmtE(ex)} de plus que les dîners chaque semaine (petit-déj, goûters, articles) : l'estimation du mois en tient compte.</p>`;
+  h+=`<div class="btns" style="margin:4px 0 8px"><button class="btn" data-act="copier-liste">Copier la liste</button><button class="btn" data-act="bilan">Bilan des mois</button></div><p class="small" id="liste-msg" aria-live="polite"></p>`;
   h+=`<form id="form-art" class="add"><label for="art-n" class="small">Ajouter un article (lessive, café, petit-déj…)</label><div class="addrow"><input id="art-n" placeholder="Café moulu" autocomplete="off"><button class="btn pri" type="submit">Ajouter</button></div></form>`;
   if(mine.length)h+=`<div class="ray">Vos articles</div>`+mine.map((n,j)=>row("a|"+n,n,"",j)).join("");
   rays.forEach(ray=>{
     const its=[...agg.values()].filter(o=>o.ray===ray).sort((a,b)=>a.k.localeCompare(b.k,"fr"));if(!its.length)return;
-    h+=`<div class="ray">${ray}</div>`+its.map(o=>row(o.k+"|"+o.u,o.k,fmtQ(o))).join("");
+    h+=`<div class="ray">${ray}</div>`+its.map(o=>row(o.k+"|"+o.u,o.k+(rs.includes(o.k)?" · il en reste à la maison":""),fmtQ(o))).join("");
   });
   h+=`<p class="small" style="margin-top:18px">Coche au fur et à mesure dans le magasin.</p>`;
   $("courses").innerHTML=h;
 }
+function openBilan(){
+  const tk=st.get("tickets",{}),fa=st.get("faits",{}),p=plan(),mois={};
+  const M=k=>k.slice(0,7),g=k=>mois[M(k)]=mois[M(k)]||{s:0,n:0,f:0,o:0,pl:{}};
+  Object.keys(tk).forEach(k=>{const m=g(k);m.s+=+tk[k];m.n++});
+  Object.keys(fa).forEach(k=>{const m=g(k);m.f++;const id=dinner(new Date(k+"T00:00"));if(id!=="-")m.pl[id]=(m.pl[id]||0)+1});
+  Object.keys(p).forEach(k=>{if(p[k]==="-")g(k).o++});
+  const ks=Object.keys(mois).sort().reverse(),nt=notes(),aimes=Object.keys(nt).filter(id=>nt[id]===1&&exists(id));
+  sheet(`<h2>Bilan des mois</h2>`+(ks.length?ks.map(k=>{const m=mois[k],[y,mm]=k.split("-").map(Number),top=Object.keys(m.pl).sort((a,b)=>m.pl[b]-m.pl[a]).slice(0,3);
+    return`<div class="card"><h3>${MO[mm-1][0].toUpperCase()+MO[mm-1].slice(1)} ${y}</h3><p class="small">${m.n?`Courses : ${fmtE(m.s)} sur ${BUDGET_MOIS} € (${m.n} ticket${m.n>1?"s":""})${m.s>BUDGET_MOIS?" : budget dépassé":""}.`:"Pas de ticket saisi."}<br>${m.f} plat${m.f>1?"s":""} fait${m.f>1?"s":""} · ${m.o} soir${m.o>1?"s":""} dehors${top.length?`<br>Les plus cuisinés : ${top.map(id=>esc(RC(id).n.split(",")[0])).join(", ")}`:""}</p></div>`}).join(""):`<p class="small">Rien encore : cochez « Plat fait ? » et saisissez vos tickets, le bilan se remplit tout seul.</p>`)+
+    (aimes.length?`<div class="card"><h3>Vos plats préférés</h3><ul class="rl">${aimes.map(id=>`<li>${esc(RC(id).n)}</li>`).join("")}</ul></div>`:""));
+}
+function icsText(){
+  const z=n=>String(n).padStart(2,"0"),D=d=>`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}`,x=t=>String(t).replace(/[\\;,]/g,m=>"\\"+m).replace(/\n/g,"\\n");
+  const st0=D(monday(W_NOW))+"T000000Z",ev=[],run=st.get("run",{});
+  const add=(uid,d,sum,o={})=>ev.push(["BEGIN:VEVENT",`UID:${uid}-${D(d)}@meals-of-the-week`,`DTSTAMP:${st0}`,...(o.h?[`DTSTART:${D(d)}T${o.h}00`,`DTEND:${D(d)}T${o.f}00`]:[`DTSTART;VALUE=DATE:${D(d)}`,`DTEND;VALUE=DATE:${D(addD(d,1))}`]),`SUMMARY:${x(sum)}`,...(o.desc?[`DESCRIPTION:${x(o.desc)}`]:[]),...(o.al?["BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${x(o.al[1])}`,`TRIGGER:${o.al[0]}`,"END:VALARM"]:[]),"END:VEVENT"].join("\r\n"));
+  for(let w=W_NOW;w<W_NOW+3;w++){
+    add("prep",addD(monday(w),-1),"Préparation de la semaine (20 min)",{h:"1700",f:"1720",desc:prepDimanche(w).join("\n"),al:["PT0M","Préparation de la semaine"]});
+    for(let k=0;k<7;k++){const d=addD(monday(w),k),id=dinner(d),sp=SPORT[d.getDay()]||[];
+      sp.forEach(n=>add(n.split(" ")[0].toLowerCase(),d,n));if(run[ymd(d)])add("course",d,"Course à pied");
+      if(id==="-")continue;const r=RC(id),foot=sp.includes("Foot le soir");
+      add("diner",d,"Dîner : "+r.n.split(",")[0],{h:"1930",f:"2015",desc:r.n+(r.d&&r.d!=="Pour vous deux"?" ("+r.d+")":""),al:foot?["-PT2H","Soir de foot : "+(r.av?"le dîner se réchauffe, il est prêt ?":"prépare le dîner avant de partir")]:null})}}
+  // lignes de plus de 75 octets repliées, comme le veut le format
+  const fold=l=>{let o="",n=0;for(const c of l){const b=new TextEncoder().encode(c).length;if(n+b>74){o+="\r\n ";n=1}o+=c;n+=b}return o};
+  return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Meals of the week//FR","CALSCALE:GREGORIAN","X-WR-CALNAME:Meals of the week","X-PUBLISHED-TTL:PT6H",...ev,"END:VCALENDAR"].join("\r\n").split("\r\n").map(fold).join("\r\n");
+}
+function majCalendrier(){try{const ic=icsText();if(st.get("ics","")!==ic)st.set("ics",ic)}catch(e){}}
 function texteListe(){
   const wk=ymd(monday(week)),agg=liste(week),mine=st.get("articles:"+wk,[]);
   const d0=monday(week);let t=`Courses Leclerc, semaine du ${d0.getDate()} ${MO[d0.getMonth()]}\n`;
@@ -486,7 +540,8 @@ async function push(){const s=st.get("sync",null);if(!s)return;try{const r=await
 async function pull(){const s=st.get("sync",null);if(!SYNC_URL||!s||syncing)return;syncing=true;try{const r=await fetch(SYNC_URL+"/f/"+s.key);if(r.ok){apply(await r.json());await push()}}catch(e){syncMsg("Pas de réseau pour l'instant.")}syncing=false}
 function apply(o){if(!o||!o.data)return;const ts=st.get("ts",{});let ch=false;Object.keys(o.data).forEach(k=>{if(LOCAL.includes(k))return;const rt=(o.ts||{})[k]||0;if(rt>(ts[k]||0)){st.set(k,o.data[k],true);ts[k]=rt;ch=true}});if(ch){localStorage.setItem("mm-ts",JSON.stringify(ts));refresh()}}
 function syncMsg(t){const e=$("sync-msg");if(e)e.textContent=t}
-function renderSync(){
+function renderCal(){const s=st.get("sync",null);$("cal-box").innerHTML=s?`<a class="btn pri" href="${SYNC_URL.replace(/^https/,"webcal")}/c/${esc(s.key)}.ics">S'abonner dans Calendrier</a>`:`<p class="small">Active d'abord la synchronisation ci-dessus : l'abonnement en a besoin.</p>`}
+function renderSync(){renderCal();
   const box=$("sync-box");if(!box)return;const s=st.get("sync",null);
   if(!SYNC_URL){box.innerHTML=`<p class="small">La synchronisation automatique n'est pas encore branchée. En attendant, utilisez le partage par code ci-dessous.</p>`;return}
   box.innerHTML=s?`<p class="small">Ce téléphone est relié au foyer. Tout changement arrive sur l'autre téléphone en quelques secondes.</p><div class="f"><label class="small" for="sync-key">Code du foyer, à coller sur l'autre téléphone</label><input id="sync-key" readonly value="${esc(s.key)}"></div><div class="btns"><button class="btn" data-act="copier-cle">Copier le code</button><button class="btn" data-act="sync-off">Délier ce téléphone</button></div><p class="small" id="sync-msg" aria-live="polite"></p>`
@@ -500,7 +555,7 @@ function show(v){
 }
 function setPlan(id){const d=STRIP[sel],k=dkey(d),p=plan(),u=st.get("decal",{});if(u[k]){delete u[k];st.set("decal",u)}if(id==null||id===baseDinner(d))delete p[k];else p[k]=id;st.set("plan",p);closeRec();render();renderRecettes()}
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("[data-d],[data-r],[data-v],[data-act],[data-pick],[data-decal],[data-del],[data-note],[data-w]");if(!t)return;
+  const t=e.target.closest("[data-d],[data-r],[data-v],[data-act],[data-pick],[data-decal],[data-reste],[data-del],[data-note],[data-w]");if(!t)return;
   if(t.dataset.d!=null){sel=+t.dataset.d;render()}
   else if(t.dataset.r)openRec(t.dataset.r);
   else if(t.dataset.v)show(t.dataset.v);
@@ -508,10 +563,12 @@ document.addEventListener("click",async e=>{
   else if(t.dataset.pick)setPlan(t.dataset.pick);
   else if(t.dataset.decal!=null)decaler(t.dataset.decal);
   else if(t.dataset.note){const n=notes(),v=+t.dataset.note,id=t.dataset.id;if(n[id]===v)delete n[id];else n[id]=v;st.set("notes",n);renderJour();if($("sheet").classList.contains("open")&&$("pan").querySelector(".avis"))openRec(id);renderRecettes()}
+  else if(t.dataset.reste!=null){const r=st.get("restes",[]);r.splice(+t.dataset.reste,1);st.set("restes",r);renderCourses()}
   else if(t.dataset.del!=null){const k="articles:"+ymd(monday(week)),a=st.get(k,[]);a.splice(+t.dataset.del,1);st.set(k,a);renderCourses()}
   else{const a=t.dataset.act;
     if(a==="changer")openChanger();
     else if(a==="dehors")openDehors();
+    else if(a==="bilan")openBilan();
     else if(a==="coll-add"){const i=+t.dataset.i,k="articles:"+ymd(monday(W_NOW)),l=st.get(k,[]);COLL[i].a.forEach(x=>{if(!l.includes(x))l.push(x)});st.set(k,l);$("coll-"+i).textContent="Ajouté aux courses de cette semaine";renderCourses()}
     else if(a==="annuler-dehors")annulerDehors();
     else if(a==="fait"||a==="run"){const n=a==="fait"?"faits":"run",o=st.get(n,{}),k=dkey(STRIP[sel]);if(o[k])delete o[k];else o[k]=true;st.set(n,o);render()}
@@ -533,8 +590,19 @@ document.addEventListener("submit",e=>{
   const wk=ymd(monday(week));
   if(e.target.id==="form-rec")saveForm(e.target);
   if(e.target.id==="form-art"){const n=$("art-n").value.trim();if(!n)return;const a=st.get("articles:"+wk,[]);if(!a.includes(n))a.push(n);st.set("articles:"+wk,a);renderCourses();$("art-n").focus()}
+  if(e.target.id==="form-reste"){const n=$("reste-n").value.trim();if(!n)return;const r=st.get("restes",[]);if(!r.includes(n))r.push(n);st.set("restes",r);renderCourses()}
   if(e.target.id==="form-ticket"){const v=parseFloat(String($("ticket").value).replace(",","."));const tk=st.get("tickets",{});if(isNaN(v))delete tk[wk];else tk[wk]=Math.round(v*100)/100;st.set("tickets",tk);renderCourses()}
 });
+// ticket en photo : lecture sur le téléphone (Tesseract, gratuit), le montant est à vérifier avant d'enregistrer
+async function lireTicket(f){const m=$("ticket-msg");m.textContent="Lecture du ticket… (la première fois, ça peut prendre une minute)";
+  try{if(!window.Tesseract)await new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)});
+    const{data}=await Tesseract.recognize(f,"fra");const v=montantTicket(data.text);
+    if(v!=null){$("ticket").value=String(v).replace(".",",");m.textContent="Montant lu : vérifie-le, puis appuie sur Enregistrer."}else m.textContent="Je n'ai pas trouvé le total : tape-le à la main."}
+  catch(e){m.textContent="Lecture impossible (pas de réseau ?) : tape le montant à la main."}}
+function montantTicket(t){const L=t.split("\n"),num=x=>{const m=[...x.matchAll(/(\d{1,4})[.,](\d{2})(?!\d)/g)];return m.length?+(m[m.length-1][1]+"."+m[m.length-1][2]):null};
+  for(const re of [/total\s*(a|à)\s*payer/i,/net\s*(a|à)\s*payer/i,/\btotal\b/i,/montant/i]){for(const l of L)if(re.test(l)){const v=num(l);if(v!=null&&v>0)return v}}
+  const all=L.map(num).filter(v=>v!=null);return all.length?Math.max(...all):null}
+document.addEventListener("change",e=>{if(e.target.id==="ticket-photo"&&e.target.files[0])lireTicket(e.target.files[0])});
 $("courses").addEventListener("change",e=>{const k=e.target.dataset.c;if(!k)return;const key="courses:"+ymd(monday(week)),d=st.get(key,{});d[k]=e.target.checked;st.set(key,d);e.target.closest(".it").classList.toggle("ok",e.target.checked)});
 $("prev").onclick=()=>{if(sel>0){sel--;render()}};$("next").onclick=()=>{if(sel<N-1){sel++;render()}};
 $("mid").onclick=()=>{sel=Math.max(0,STRIP.findIndex(d=>d>=T0));render()};
