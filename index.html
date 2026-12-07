@@ -300,7 +300,7 @@ function genWeek(w){
   let best=null,bc=1e9;
   for(let k=0;k<300;k++){
     const t=[];for(let j=0;j<4;j++){const x=pick(big,t);if(x)t.push(x)}
-    const f=pick(pool,t,x=>RC(x).p<=2?3:1);if(f)t.push(f);
+    const f=pick(pool,t,x=>(RC(x).p<=2?3:1)*(RC(x).av?3:1));if(f)t.push(f);
     if(t.length<5)continue;
     const cost=t.reduce((a,x)=>a+(+RC(x).c||0),0),m=t.filter(meat).length;
     const gm=(t.some(x=>RC(x).g==="plaisir")?0:1)+(t.some(x=>RC(x).g==="energie")?0:1)+(t.slice(0,4).filter(x=>RC(x).av).length<2?1:0)+(regl>=2&&t.filter(x=>RC(x).fe).length<3?1:0);
@@ -335,6 +335,7 @@ function note(id,d){
   return`${r.t} min, ${r.a}. ${r.p} portion${r.p>1?"s":""} : pas assez pour des gamelles demain.`;
 }
 function avis(id){const n=notes()[id];return`<div class="avis"><span class="small">${n===1?"Vous avez aimé, il reviendra plus souvent.":n===-1?"Pas aimé : il ne reviendra plus dans les semaines à venir.":"Vous avez aimé ?"}</span><button class="pouce${n===1?" on":""}" data-note="1" data-id="${esc(id)}" aria-label="On a aimé">${UP}</button><button class="pouce${n===-1?" on":""}" data-note="-1" data-id="${esc(id)}" aria-label="On n'a pas aimé">${DOWN}</button></div>`}
+const DECALE=[3,5]; // mercredi et vendredi : dîner en deux services
 const SPORT={2:["Pilates","Foot le soir"],3:["Yoga","Foot le soir"],5:["Foot le soir"]},RUN=[1,4,5];
 function sportLigne(d){const k=dkey(d),run=st.get("run",{})[k],l=[...(SPORT[d.getDay()]||[]),...(run?["Course à pied"]:[])];
   return (l.length?`<p class="sport">Sport du jour : ${l.join(" · ")}</p>`:"")+(RUN.includes(d.getDay())?`<button class="chip${run?" on":""}" data-act="run">${run?"✓ Course à pied prévue ce jour-là":"+ Course à pied ce jour-là"}</button>`:"")}
@@ -342,7 +343,7 @@ function meal(d){
   const k=dkey(d),id=dinner(d);
   if(id==="-"){const u=st.get("decal",{})[k];return`<div class="card"><div class="lab">Ce soir</div><h3>Pas de cuisine ce soir</h3><p class="small">${u?"Vous mangez dehors : le plat a été décalé.":"Rien de prévu ce soir."}</p><div class="btns">${u?`<button class="lnk" data-act="annuler-dehors">Annuler (remettre comme avant)</button>`:""}<button class="lnk" data-act="changer">Choisir un plat</button></div></div>`}
   const r=RC(id),mod=plan()[k]!=null&&plan()[k]===id,fait=!!st.get("faits",{})[k];
-    return`<div class="card"><div class="lab">Ce soir${mod?" · plat changé":""}</div>${r.g?`<span class="tag ${r.g}">${r.g==="plaisir"?"Plaisir":"Énergie"}</span>`:""}<h3>${esc(r.n)}</h3>${r.d&&r.d!=="Pour vous deux"?`<span class="tag">${esc(r.d)}</span>`:""}<div class="note">${ICON}<span>${esc(note(id,d))}</span></div>${phaseL(d)==="r"&&r.fe?`<span class="tag">Riche en fer</span>`:""}${(SPORT[d.getDay()]||[]).includes("Foot le soir")?`<p class="small foot">Soir de foot : ${r.av?"ce plat se prépare d'avance (la veille ou avant de partir), il n'y a plus qu'à réchauffer en rentrant.":"prépare-le avant de partir, ou prends un plat qui se réchauffe avec « Changer ce plat »."}</p>`:""}<div class="btns">${r.i.length||r.s.length?`<button class="lnk" data-r="${esc(id)}">Voir la recette ›</button>`:""}<button class="chip${fait?" on":""}" data-act="fait">${fait?"✓ Plat fait":"Plat fait ?"}</button><button class="lnk" data-act="dehors">On mange dehors, décaler</button><button class="lnk" data-act="changer">Changer ce plat</button></div>${id!=="fr"?avis(id):""}</div>`;
+    return`<div class="card"><div class="lab">Ce soir${mod?" · plat changé":""}</div>${r.g?`<span class="tag ${r.g}">${r.g==="plaisir"?"Plaisir":"Énergie"}</span>`:""}<h3>${esc(r.n)}</h3>${r.d&&r.d!=="Pour vous deux"?`<span class="tag">${esc(r.d)}</span>`:""}<div class="note">${ICON}<span>${esc(note(id,d))}</span></div>${phaseL(d)==="r"&&r.fe?`<span class="tag">Riche en fer</span>`:""}${DECALE.includes(d.getDay())?`<p class="small foot">Dîner en décalé : l'un mange avant, l'autre à 21 h 15 en rentrant du foot. Garde sa part dans une boîte${r.av?` : ${esc((r.h||"2 min au micro-ondes").replace(/\.$/,""))}.`:", ou prends un plat qui se réchauffe avec « Changer ce plat »."}</p>`:(SPORT[d.getDay()]||[]).includes("Foot le soir")?`<p class="small foot">Soir de foot : ${r.av?"ce plat se prépare d'avance (la veille ou avant de partir), il n'y a plus qu'à réchauffer en rentrant.":"prépare-le avant de partir, ou prends un plat qui se réchauffe avec « Changer ce plat »."}</p>`:""}<div class="btns">${r.i.length||r.s.length?`<button class="lnk" data-r="${esc(id)}">Voir la recette ›</button>`:""}<button class="chip${fait?" on":""}" data-act="fait">${fait?"✓ Plat fait":"Plat fait ?"}</button><button class="lnk" data-act="dehors">On mange dehors, décaler</button><button class="lnk" data-act="changer">Changer ce plat</button></div>${id!=="fr"?avis(id):""}</div>`;
 }
 function renderDays(){
   const fa=st.get("faits",{});$("days").innerHTML=STRIP.map((d,i)=>`<button class="day${i===sel?" on":""}${fa[dkey(d)]?" fait":""}${dinner(d)==="-"?" off":""}${+d===+T0?" today":""}${d.getDay()===1&&i?" lundi":""}" data-d="${i}" aria-label="${JL[d.getDay()]} ${d.getDate()}"><small>${JS[d.getDay()]}</small><b>${d.getDate()}</b></button>`).join("");
@@ -495,6 +496,7 @@ function icsText(){
     for(let k=0;k<7;k++){const d=addD(monday(w),k),id=dinner(d),sp=SPORT[d.getDay()]||[];
       sp.forEach(n=>add(n.split(" ")[0].toLowerCase(),d,n));if(run[ymd(d)])add("course",d,"Course à pied");
       if(id==="-")continue;const r=RC(id),foot=sp.includes("Foot le soir");
+      if(DECALE.includes(d.getDay())){add("diner",d,"Dîner (1er service) : "+r.n.split(",")[0],{h:"1930",f:"2000",desc:r.n,al:["-PT2H","Dîner en décalé ce soir : garde une part pour 21 h 15"]});add("diner2",d,"Dîner (21 h 15, après le foot) : "+r.n.split(",")[0],{h:"2115",f:"2145",desc:"Sa part est dans une boîte : micro-ondes 2 à 3 min."});continue}
       add("diner",d,"Dîner : "+r.n.split(",")[0],{h:"1930",f:"2015",desc:r.n+(r.d&&r.d!=="Pour vous deux"?" ("+r.d+")":""),al:foot?["-PT2H","Soir de foot : "+(r.av?"le dîner se réchauffe, il est prêt ?":"prépare le dîner avant de partir")]:null})}}
   // lignes de plus de 75 octets repliées, comme le veut le format
   const fold=l=>{let o="",n=0;for(const c of l){const b=new TextEncoder().encode(c).length;if(n+b>74){o+="\r\n ";n=1}o+=c;n+=b}return o};
