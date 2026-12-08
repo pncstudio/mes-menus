@@ -119,6 +119,9 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
 .addrow input{flex:1;font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
 .it label{flex:1;cursor:pointer}
 .it.ok label{text-decoration:line-through;color:var(--mute)}
+.drv{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:4px 10px;min-height:32px;font:inherit;font-size:12px;flex:none;white-space:nowrap}
+.drv.on{background:var(--bleu);border-color:var(--acc);color:var(--acc2);font-weight:600}
+.pret{background:var(--bleu);border-radius:14px;padding:12px 14px;margin:0 0 10px}
 .del{border:0;background:none;color:var(--mute);font-size:22px;width:44px;height:44px;flex:none}
 .avis{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
 .avis .small{flex:1}
@@ -472,7 +475,8 @@ function moisResume(){
 function renderCourses(){
   const wk=ymd(monday(week)),agg=liste(week),cost=weekCost(week);
   const done=st.get("courses:"+wk,{}),rays=[F,B,R,S,E,P],mine=st.get("articles:"+wk,[]),tk=st.get("tickets",{});
-  const row=(key,label,qty,del)=>{const ok=!!done[key];return`<div class="it${ok?" ok":""}"><input type="checkbox" id="c-${esc(key)}" data-c="${esc(key)}"${ok?" checked":""}><label for="c-${esc(key)}">${esc(label)}</label><em>${esc(qty)}</em>${del!=null?`<button class="del" data-del="${del}" aria-label="Retirer ${esc(label)}">×</button>`:""}</div>`};
+  const drv=st.get("drive:"+wk,{}),pret=st.get("pret:"+wk,0);let nd=0,nt=0;
+  const row=(key,label,qty,del)=>{const ok=!!done[key],dv=!!drv[key];nt++;if(dv)nd++;return`<div class="it${ok?" ok":""}"><input type="checkbox" id="c-${esc(key)}" data-c="${esc(key)}"${ok?" checked":""}><label for="c-${esc(key)}">${esc(label)}</label><em>${esc(qty)}</em><button class="drv${dv?" on":""}" data-drv="${esc(key)}" aria-pressed="${dv}" aria-label="${esc(label)} déjà dans le drive">${dv?"Dans le drive":"Drive"}</button>${del!=null?`<button class="del" data-del="${del}" aria-label="Retirer ${esc(label)}">×</button>`:""}</div>`};
   const ms=moisResume(),tot=Math.round(ms.spent)+Math.round(ms.est);
   const d0=monday(week),d4=addD(d0,4);
   let h=`<div class="card"><div class="tot"><span>Courses estimées<br><span class="small">du lundi ${d0.getDate()} au vendredi ${d4.getDate()} ${MO[d4.getMonth()]}, prix Leclerc estimés</span></span><b>${fmtE(cost)}</b></div><div class="small">${wdays(week).length} dîners pour vous deux, gamelles du lendemain midi comprises. Vos articles ajoutés ne sont pas comptés.</div>
@@ -485,14 +489,18 @@ function renderCourses(){
     rs.map((n,j)=>{const ids=Object.keys({...REC,...recs()}).filter(id=>id!=="ov"&&RC(id).i.some(x=>x[1]===n)).slice(0,2);return`<div class="it"><label>${esc(n)}${ids.length?`<br><span class="small">Idée : ${ids.map(id=>`<button class="lnk" data-r="${esc(id)}">${esc(RC(id).n.split(",")[0])}</button>`).join(" ou ")}</span>`:""}</label><button class="del" data-reste="${j}" aria-label="Fini : ${esc(n)}">×</button></div>`}).join("")+`</div>`;
   if(nk)h+=`<p class="small">${nk>1?`D'après vos ${nk} tickets`:"D'après votre ticket"}, vous dépensez en moyenne ${fmtE(ex)} de plus que les dîners chaque semaine (petit-déj, goûters, articles) : l'estimation du mois en tient compte.</p>`;
   h+=`<div class="btns" style="margin:4px 0 8px"><button class="btn" data-act="copier-liste">Copier la liste</button><button class="btn" data-act="bilan">Bilan des mois</button></div><p class="small" id="liste-msg" aria-live="polite"></p>`;
+  h+=`<div class="pret" id="pret"></div>`;
   h+=`<form id="form-art" class="add"><label for="art-n" class="small">Ajouter un article (lessive, café, petit-déj…)</label><div class="addrow"><input id="art-n" placeholder="Café moulu" autocomplete="off"><button class="btn pri" type="submit">Ajouter</button></div></form>`;
   if(mine.length)h+=`<div class="ray">Vos articles</div>`+mine.map((n,j)=>row("a|"+n,n,"",j)).join("");
   rays.forEach(ray=>{
     const its=[...agg.values()].filter(o=>o.ray===ray).sort((a,b)=>a.k.localeCompare(b.k,"fr"));if(!its.length)return;
     h+=`<div class="ray">${ray}</div>`+its.map(o=>row(o.k+"|"+o.u,o.k+(rs.includes(o.k)?" · il en reste à la maison":""),fmtQ(o))).join("");
   });
-  h+=`<p class="small" style="margin-top:18px">Coche au fur et à mesure dans le magasin.</p>`;
+  h+=`<p class="small" style="margin-top:18px">Coche au fur et à mesure dans le magasin. Le bouton Drive marque ce qui est déjà dans le panier Leclerc.</p>`;
   $("courses").innerHTML=h;
+  const hh=pret?new Date(pret).toLocaleString("fr-FR",{weekday:"long",hour:"2-digit",minute:"2-digit"}):"";
+  $("pret").innerHTML=(pret?`<b>Liste prête pour le drive</b> (${esc(hh)})<br><span class="small">Demande à Claude « remplis le drive ». ${nd} article${nd>1?"s":""} sur ${nt} déjà dans le panier.</span><div class="btns"><button class="lnk" data-act="pret">Annuler, la liste n'est pas finie</button></div>`
+    :`<span class="small">${nd?`${nd} article${nd>1?"s":""} sur ${nt} déjà dans le drive. `:""}Quand la liste est complète, prévenez-vous :</span><div class="btns" style="margin-top:8px"><button class="btn pri" data-act="pret">Liste prête pour le drive</button></div>`);
 }
 function openBilan(){
   const tk=st.get("tickets",{}),fa=st.get("faits",{}),p=plan(),mois={};
@@ -577,7 +585,8 @@ function show(v){
 }
 function setPlan(id){const d=STRIP[sel],k=dkey(d),p=plan(),u=st.get("decal",{});if(u[k]){delete u[k];st.set("decal",u)}if(id==null||id===baseDinner(d))delete p[k];else p[k]=id;st.set("plan",p);closeRec();render();renderRecettes()}
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("[data-d],[data-r],[data-v],[data-act],[data-pick],[data-decal],[data-reste],[data-del],[data-note],[data-w]");if(!t)return;
+  const t=e.target.closest("[data-d],[data-r],[data-v],[data-act],[data-pick],[data-decal],[data-reste],[data-del],[data-note],[data-w],[data-drv]");if(!t)return;
+  if(t.dataset.drv!=null){const k="drive:"+ymd(monday(week)),o=st.get(k,{});if(o[t.dataset.drv])delete o[t.dataset.drv];else o[t.dataset.drv]=Date.now();st.set(k,o);renderCourses();return}
   if(t.dataset.d!=null){sel=+t.dataset.d;render()}
   else if(t.dataset.r)openRec(t.dataset.r);
   else if(t.dataset.v)show(t.dataset.v);
@@ -593,6 +602,7 @@ document.addEventListener("click",async e=>{
     else if(a==="bilan")openBilan();
     else if(a==="coll-add"){const i=+t.dataset.i,k="articles:"+ymd(monday(W_START)),l=st.get(k,[]);COLL[i].a.forEach(x=>{if(!l.includes(x))l.push(x)});st.set(k,l);$("coll-"+i).textContent="Ajouté aux courses de la semaine qui vient";renderCourses()}
     else if(a==="annuler-dehors")annulerDehors();
+    else if(a==="pret"){const k="pret:"+ymd(monday(week));st.set(k,st.get(k,0)?0:Date.now());renderCourses()}
     else if(a==="fait"||a==="run"){const n=a==="fait"?"faits":"run",o=st.get(n,{}),k=dkey(STRIP[sel]);if(o[k])delete o[k];else o[k]=true;st.set(n,o);render()}
     else if(a==="reset")setPlan(null);
     else if(a==="nouvelle")openForm();
