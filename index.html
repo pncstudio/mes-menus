@@ -121,6 +121,7 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
 .it.ok label{text-decoration:line-through;color:var(--mute)}
 .drv{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:4px 10px;min-height:32px;font:inherit;font-size:12px;flex:none;white-space:nowrap}
 .drv.on{background:var(--bleu);border-color:var(--acc);color:var(--acc2);font-weight:600}
+.it.nb label,.it.nb em{text-decoration:line-through;color:var(--mute)}
 .pret{background:var(--bleu);border-radius:14px;padding:12px 14px;margin:0 0 10px}
 .del{border:0;background:none;color:var(--mute);font-size:22px;width:44px;height:44px;flex:none}
 .avis{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
@@ -475,8 +476,10 @@ function moisResume(){
 function renderCourses(){
   const wk=ymd(monday(week)),agg=liste(week),cost=weekCost(week);
   const done=st.get("courses:"+wk,{}),rays=[F,B,R,S,E,P],mine=st.get("articles:"+wk,[]),tk=st.get("tickets",{});
-  const drv=st.get("drive:"+wk,{}),pret=st.get("pret:"+wk,0);let nd=0,nt=0;
-  const row=(key,label,qty,del)=>{const ok=!!done[key],dv=!!drv[key];nt++;if(dv)nd++;return`<div class="it${ok?" ok":""}"><input type="checkbox" id="c-${esc(key)}" data-c="${esc(key)}"${ok?" checked":""}><label for="c-${esc(key)}">${esc(label)}</label><em>${esc(qty)}</em><button class="drv${dv?" on":""}" data-drv="${esc(key)}" aria-pressed="${dv}" aria-label="${esc(label)} déjà dans le drive">${dv?"Dans le drive":"Drive"}</button>${del!=null?`<button class="del" data-del="${del}" aria-label="Retirer ${esc(label)}">×</button>`:""}</div>`};
+  const drv=st.get("drive:"+wk,{}),pret=st.get("pret:"+wk,0),nb=st.get("pasbesoin:"+wk,{});let nd=0,nt=0;
+  const row=(key,label,qty,del)=>{const ok=!!done[key],dv=!!drv[key],no=del==null&&!!nb[key];if(!no){nt++;if(dv)nd++}
+    const pb=del==null?`<button class="drv${no?" on":""}" data-nb="${esc(key)}" aria-pressed="${no}" aria-label="${esc(label)} : pas besoin, déjà à la maison">${no?"Remettre":"Pas besoin"}</button>`:"";
+    return`<div class="it${ok?" ok":""}${no?" nb":""}"><input type="checkbox" id="c-${esc(key)}" data-c="${esc(key)}"${ok?" checked":""}><label for="c-${esc(key)}">${esc(label)}</label><em>${esc(qty)}</em>${pb}${no?"":`<button class="drv${dv?" on":""}" data-drv="${esc(key)}" aria-pressed="${dv}" aria-label="${esc(label)} déjà dans le drive">${dv?"Dans le drive":"Drive"}</button>`}${del!=null?`<button class="del" data-del="${del}" aria-label="Retirer ${esc(label)}">×</button>`:""}</div>`};
   const ms=moisResume(),tot=Math.round(ms.spent)+Math.round(ms.est);
   const d0=monday(week),d4=addD(d0,4);
   let h=`<div class="card"><div class="tot"><span>Courses estimées<br><span class="small">du lundi ${d0.getDate()} au vendredi ${d4.getDate()} ${MO[d4.getMonth()]}, prix Leclerc estimés</span></span><b>${fmtE(cost)}</b></div><div class="small">${wdays(week).length} dîners pour vous deux, gamelles du lendemain midi comprises. Vos articles ajoutés ne sont pas comptés.</div>
@@ -496,7 +499,7 @@ function renderCourses(){
     const its=[...agg.values()].filter(o=>o.ray===ray).sort((a,b)=>a.k.localeCompare(b.k,"fr"));if(!its.length)return;
     h+=`<div class="ray">${ray}</div>`+its.map(o=>row(o.k+"|"+o.u,o.k+(rs.includes(o.k)?" · il en reste à la maison":""),fmtQ(o))).join("");
   });
-  h+=`<p class="small" style="margin-top:18px">Coche au fur et à mesure dans le magasin. Le bouton Drive marque ce qui est déjà dans le panier Leclerc.</p>`;
+  h+=`<p class="small" style="margin-top:18px">Coche au fur et à mesure dans le magasin. Le bouton Drive marque ce qui est déjà dans le panier Leclerc ; « Pas besoin » retire ce que vous avez déjà à la maison.</p>`;
   $("courses").innerHTML=h;
   const hh=pret?new Date(pret).toLocaleString("fr-FR",{weekday:"long",hour:"2-digit",minute:"2-digit"}):"";
   $("pret").innerHTML=(pret?`<b>Liste prête pour le drive</b> (${esc(hh)})<br><span class="small">Demande à Claude « remplis le drive ». ${nd} article${nd>1?"s":""} sur ${nt} déjà dans le panier.</span><div class="btns"><button class="lnk" data-act="pret">Annuler, la liste n'est pas finie</button></div>`
@@ -530,9 +533,9 @@ function icsText(){
 }
 function majCalendrier(){try{const ic=icsText();if(st.get("ics","")!==ic)st.set("ics",ic)}catch(e){}}
 function texteListe(){
-  const wk=ymd(monday(week)),agg=liste(week),mine=st.get("articles:"+wk,[]);
+  const wk=ymd(monday(week)),agg=liste(week),mine=st.get("articles:"+wk,[]),nb=st.get("pasbesoin:"+wk,{});
   const d0=monday(week);let t=`Courses Leclerc, semaine du ${d0.getDate()} ${MO[d0.getMonth()]}\n`;
-  [F,B,R,S,E,P].forEach(ray=>{const its=[...agg.values()].filter(o=>o.ray===ray);if(!its.length)return;t+=`\n${ray}\n`+its.map(o=>`- ${o.k}${o.q?" : "+fmtQ(o):""}`).join("\n")+"\n"});
+  [F,B,R,S,E,P].forEach(ray=>{const its=[...agg.values()].filter(o=>o.ray===ray&&!nb[o.k+"|"+o.u]);if(!its.length)return;t+=`\n${ray}\n`+its.map(o=>`- ${o.k}${o.q?" : "+fmtQ(o):""}`).join("\n")+"\n"});
   if(mine.length)t+=`\nVos articles\n`+mine.map(n=>"- "+n).join("\n")+"\n";
   return t;
 }
@@ -585,7 +588,8 @@ function show(v){
 }
 function setPlan(id){const d=STRIP[sel],k=dkey(d),p=plan(),u=st.get("decal",{});if(u[k]){delete u[k];st.set("decal",u)}if(id==null||id===baseDinner(d))delete p[k];else p[k]=id;st.set("plan",p);closeRec();render();renderRecettes()}
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("[data-d],[data-r],[data-v],[data-act],[data-pick],[data-decal],[data-reste],[data-del],[data-note],[data-w],[data-drv]");if(!t)return;
+  const t=e.target.closest("[data-d],[data-r],[data-v],[data-act],[data-pick],[data-decal],[data-reste],[data-del],[data-note],[data-w],[data-drv],[data-nb]");if(!t)return;
+  if(t.dataset.nb!=null){const k="pasbesoin:"+ymd(monday(week)),o=st.get(k,{});if(o[t.dataset.nb])delete o[t.dataset.nb];else o[t.dataset.nb]=Date.now();st.set(k,o);renderCourses();return}
   if(t.dataset.drv!=null){const k="drive:"+ymd(monday(week)),o=st.get(k,{});if(o[t.dataset.drv])delete o[t.dataset.drv];else o[t.dataset.drv]=Date.now();st.set(k,o);renderCourses();return}
   if(t.dataset.d!=null){sel=+t.dataset.d;render()}
   else if(t.dataset.r)openRec(t.dataset.r);
