@@ -112,6 +112,7 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
 .pick i{font-style:normal;color:var(--acc2);white-space:nowrap}
 .pick.on b{color:var(--acc2)}
 .f input:not([type]),.f textarea{font:inherit;font-size:16px;background:var(--card2);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;width:100%}
+#art-f{font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;min-height:44px;margin-top:6px}
 .f textarea{resize:vertical;line-height:1.45}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .add{margin:4px 0 6px}
@@ -445,6 +446,14 @@ function saveForm(f){
   st.set("recs",all);renderRecettes();openRec(id);
 }
 const wdays=w=>[0,1,2,3,4,5,6].map(k=>addD(monday(w),k)).filter(d=>dinner(d)!=="-");
+const SEM=7*864e5,PLACARD=[E,P];
+// « Pas besoin » de la semaine ; sinon un article d'épicerie/placard marqué il y a moins de 4 semaines reste « Pas besoin »
+function nbMap(w){const wk=ymd(monday(w)),o=st.get("pasbesoin:"+wk,{}),pl=st.get("placard",{}),m={},t=+monday(w);
+  Object.keys(pl).forEach(k=>{if(t>=pl[k]&&t-pl[k]<4*SEM)m[k]=pl[k]});Object.keys(o).forEach(k=>{if(o[k])m[k]=o[k];else delete m[k]});return m}
+const habitudes=w=>st.get("habitudes",[]).filter(h=>{const n=Math.round((+monday(w)-+new Date(h.s+"T00:00"))/SEM);return n>=0&&n%h.f===0});
+const produits=()=>st.get("produits",{});
+// shortcut: on retire le prix d'un paquet Leclerc retenu, pas la quantité exacte ; sans produit retenu, rien n'est retiré
+const economie=w=>{const nb=nbMap(w),pr=produits();let e=0;liste(w).forEach(o=>{if(nb[o.k+"|"+o.u]&&pr[o.k])e+=+pr[o.k].p||0});return e};
 const weekCost=w=>wdays(w).reduce((a,d)=>a+(+RC(dinner(d)).c||0),0);
 const fmtE=v=>Math.round(v)+" €";
 function liste(w){
@@ -470,19 +479,19 @@ function prepDimanche(w){
 function moisResume(){
   const m=T0.getMonth(),y=T0.getFullYear(),tk=st.get("tickets",{});let spent=0,est=0;
   for(let w=0;w<60;w++){const mo=monday(w);if(mo.getFullYear()>y||(mo.getFullYear()===y&&mo.getMonth()>m))break;if(mo.getMonth()!==m||mo.getFullYear()!==y)continue;
-    const v=tk[ymd(mo)];if(v!=null)spent+=+v;else if(w>=W_START)est+=weekCost(w)+extra()}
+    const v=tk[ymd(mo)],dt=st.get("drivetot:"+ymd(mo),null);if(v!=null)spent+=+v;else if(dt!=null)est+=+dt;else if(w>=W_START)est+=Math.max(0,weekCost(w)-economie(w))+extra()}
   return{spent,est,mois:MO[m]};
 }
 function renderCourses(){
-  const wk=ymd(monday(week)),agg=liste(week),cost=weekCost(week);
+  const wk=ymd(monday(week)),agg=liste(week),dtot=st.get("drivetot:"+wk,null),eco=economie(week),cost=dtot!=null?+dtot:Math.max(0,weekCost(week)-eco),pr=produits(),hab=habitudes(week);
   const done=st.get("courses:"+wk,{}),rays=[F,B,R,S,E,P],mine=st.get("articles:"+wk,[]),tk=st.get("tickets",{});
-  const drv=st.get("drive:"+wk,{}),pret=st.get("pret:"+wk,0),nb=st.get("pasbesoin:"+wk,{});let nd=0,nt=0;
-  const row=(key,label,qty,del)=>{const ok=!!done[key],dv=!!drv[key],no=del==null&&!!nb[key];if(!no){nt++;if(dv)nd++}
+  const drv=st.get("drive:"+wk,{}),pret=st.get("pret:"+wk,0),nb=nbMap(week);let nd=0,nt=0;
+  const row=(key,label,qty,del,nom)=>{const ok=!!done[key],dv=!!drv[key],no=del==null&&!!nb[key],pp=pr[nom||label];if(!no){nt++;if(dv)nd++}
     const pb=del==null?`<button class="drv${no?" on":""}" data-nb="${esc(key)}" aria-pressed="${no}" aria-label="${esc(label)} : pas besoin, déjà à la maison">${no?"Remettre":"Pas besoin"}</button>`:"";
-    return`<div class="it${ok?" ok":""}${no?" nb":""}"><input type="checkbox" id="c-${esc(key)}" data-c="${esc(key)}"${ok?" checked":""}><label for="c-${esc(key)}">${esc(label)}</label><em>${esc(qty)}</em>${pb}${no?"":`<button class="drv${dv?" on":""}" data-drv="${esc(key)}" aria-pressed="${dv}" aria-label="${esc(label)} déjà dans le drive">${dv?"Dans le drive":"Drive"}</button>`}${del!=null?`<button class="del" data-del="${del}" aria-label="Retirer ${esc(label)}">×</button>`:""}</div>`};
+    return`<div class="it${ok?" ok":""}${no?" nb":""}"><input type="checkbox" id="c-${esc(key)}" data-c="${esc(key)}"${ok?" checked":""}><label for="c-${esc(key)}">${esc(label)}${pp&&!no?`<br><span class="small">Leclerc : ${esc(pp.n)} · ${(+pp.p).toFixed(2).replace(".",",")} €</span>`:""}</label><em>${esc(qty)}</em>${pb}${no?"":`<button class="drv${dv?" on":""}" data-drv="${esc(key)}" aria-pressed="${dv}" aria-label="${esc(label)} déjà dans le drive">${dv?"Dans le drive":"Drive"}</button>`}${del!=null?`<button class="del" ${del} aria-label="Retirer ${esc(label)}">×</button>`:""}</div>`};
   const ms=moisResume(),tot=Math.round(ms.spent)+Math.round(ms.est);
   const d0=monday(week),d4=addD(d0,4);
-  let h=`<div class="card"><div class="tot"><span>Courses estimées<br><span class="small">du lundi ${d0.getDate()} au vendredi ${d4.getDate()} ${MO[d4.getMonth()]}, prix Leclerc estimés</span></span><b>${fmtE(cost)}</b></div><div class="small">${wdays(week).length} dîners pour vous deux, gamelles du lendemain midi comprises. Vos articles ajoutés ne sont pas comptés.</div>
+  let h=`<div class="card"><div class="tot"><span>${dtot!=null?"Panier drive (prix réels)":"Courses estimées"}<br><span class="small">du lundi ${d0.getDate()} au vendredi ${d4.getDate()} ${MO[d4.getMonth()]}, prix Leclerc estimés</span></span><b>${dtot!=null?(+dtot).toFixed(2).replace(".",",")+" €":fmtE(cost)}</b></div><div class="small">${wdays(week).length} dîners pour vous deux, gamelles du lendemain midi comprises. ${dtot!=null?"Montant du panier Leclerc rempli par Claude, articles ajoutés compris.":`Vos articles ajoutés ne sont pas comptés.${eco?` ${fmtE(eco)} déjà retirés pour ce que vous avez à la maison.`:""}`}</div>
   <form id="form-ticket" class="add"><label for="ticket" class="small">Montant du ticket Leclerc de cette semaine</label><div class="addrow"><input id="ticket" inputmode="decimal" autocomplete="off" placeholder="Ex. 41,80" value="${tk[wk]!=null?esc(tk[wk]):""}"><button class="btn pri" type="submit">Enregistrer</button></div><label class="btn photo" for="ticket-photo">Lire le ticket en photo</label><input type="file" id="ticket-photo" accept="image/*" class="hid"><span class="small" id="ticket-msg" aria-live="polite"></span></form>
   <div class="mois"><div class="small"><b>En ${ms.mois} :</b> ${fmtE(ms.spent)} dépensés${ms.est?`, environ ${fmtE(ms.est)} encore prévus`:""} sur ${BUDGET_MOIS} €.</div><div class="bar"><i style="width:${Math.min(100,ms.spent/BUDGET_MOIS*100).toFixed(1)}%"></i><s style="width:${Math.min(100-Math.min(100,ms.spent/BUDGET_MOIS*100),ms.est/BUDGET_MOIS*100).toFixed(1)}%"></s></div><div class="small">${tot<=BUDGET_MOIS?`Fin de mois estimée : ${fmtE(tot)}, il resterait environ ${fmtE(BUDGET_MOIS-tot)} pour les petits-déj, goûters et week-ends.`:`Fin de mois estimée : ${fmtE(tot)}, soit ${fmtE(tot-BUDGET_MOIS)} au-dessus. Change un plat cher pour un moins cher.`}</div></div></div>`;
   const rs=st.get("restes",[]),ex=extra(),nk=Object.keys(tk).length,pd=prepDimanche(week);
@@ -493,11 +502,12 @@ function renderCourses(){
   if(nk)h+=`<p class="small">${nk>1?`D'après vos ${nk} tickets`:"D'après votre ticket"}, vous dépensez en moyenne ${fmtE(ex)} de plus que les dîners chaque semaine (petit-déj, goûters, articles) : l'estimation du mois en tient compte.</p>`;
   h+=`<div class="btns" style="margin:4px 0 8px"><button class="btn" data-act="copier-liste">Copier la liste</button><button class="btn" data-act="bilan">Bilan des mois</button></div><p class="small" id="liste-msg" aria-live="polite"></p>`;
   h+=`<div class="pret" id="pret"></div>`;
-  h+=`<form id="form-art" class="add"><label for="art-n" class="small">Ajouter un article (lessive, café, petit-déj…)</label><div class="addrow"><input id="art-n" placeholder="Café moulu" autocomplete="off"><button class="btn pri" type="submit">Ajouter</button></div></form>`;
-  if(mine.length)h+=`<div class="ray">Vos articles</div>`+mine.map((n,j)=>row("a|"+n,n,"",j)).join("");
+  h+=`<form id="form-art" class="add"><label for="art-n" class="small">Ajouter un article (lessive, café, petit-déj…)</label><div class="addrow"><input id="art-n" placeholder="Café moulu" autocomplete="off"><button class="btn pri" type="submit">Ajouter</button></div><label for="art-f" class="small">Fréquence</label> <select id="art-f"><option value="0">Cette semaine seulement</option><option value="1">Chaque semaine</option><option value="2">Toutes les 2 semaines</option></select></form>`;
+  if(hab.length)h+=`<div class="ray">Courses habituelles</div>`+hab.map(x=>row("h|"+x.n,x.n,x.f===1?"chaque semaine":"1 sem. sur 2",`data-hab="${esc(x.n)}"`)).join("");
+  if(mine.length)h+=`<div class="ray">Vos articles</div>`+mine.map((n,j)=>row("a|"+n,n,"",`data-del="${j}"`)).join("");
   rays.forEach(ray=>{
     const its=[...agg.values()].filter(o=>o.ray===ray).sort((a,b)=>a.k.localeCompare(b.k,"fr"));if(!its.length)return;
-    h+=`<div class="ray">${ray}</div>`+its.map(o=>row(o.k+"|"+o.u,o.k+(rs.includes(o.k)?" · il en reste à la maison":""),fmtQ(o))).join("");
+    h+=`<div class="ray">${ray}</div>`+its.map(o=>row(o.k+"|"+o.u,o.k+(rs.includes(o.k)?" · il en reste à la maison":""),fmtQ(o),null,o.k)).join("");
   });
   h+=`<p class="small" style="margin-top:18px">Coche au fur et à mesure dans le magasin. Le bouton Drive marque ce qui est déjà dans le panier Leclerc ; « Pas besoin » retire ce que vous avez déjà à la maison.</p>`;
   $("courses").innerHTML=h;
@@ -521,6 +531,8 @@ function icsText(){
   const st0=D(monday(W_START))+"T000000Z",ev=[],run=st.get("run",{});
   const add=(uid,d,sum,o={})=>ev.push(["BEGIN:VEVENT",`UID:${uid}-${D(d)}@meals-of-the-week`,`DTSTAMP:${st0}`,...(o.h?[`DTSTART:${D(d)}T${o.h}00`,`DTEND:${D(d)}T${o.f}00`]:[`DTSTART;VALUE=DATE:${D(d)}`,`DTEND;VALUE=DATE:${D(addD(d,1))}`]),`SUMMARY:${x(sum)}`,...(o.desc?[`DESCRIPTION:${x(o.desc)}`]:[]),...(o.al?["BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${x(o.al[1])}`,`TRIGGER:${o.al[0]}`,"END:VALARM"]:[]),"END:VEVENT"].join("\r\n"));
   for(let w=W_START;w<W_START+3;w++){
+    add("liste",addD(monday(w),-2),"Liste prête pour le drive ?",{h:"1000",f:"1015",desc:"Ajoutez vos articles dans l'appli puis touchez « Liste prête pour le drive ».",al:["PT0M","Liste prête pour le drive ?"]});
+    add("drive",addD(monday(w),-1),"Commander le drive Leclerc",{h:"1100",f:"1115",desc:"Demande à Claude « remplis le drive », puis choisis le créneau et paie.",al:["PT0M","Commander le drive Leclerc"]});
     add("prep",addD(monday(w),-1),"Préparation de la semaine (20 min)",{h:"1700",f:"1720",desc:prepDimanche(w).join("\n"),al:["PT0M","Préparation de la semaine"]});
     for(let k=0;k<7;k++){const d=addD(monday(w),k),id=dinner(d),sp=SPORT[d.getDay()]||[];
       sp.forEach(n=>add(n.split(" ")[0].toLowerCase(),d,n));if(run[ymd(d)])add("course",d,"Course à pied");
@@ -533,7 +545,7 @@ function icsText(){
 }
 function majCalendrier(){try{const ic=icsText();if(st.get("ics","")!==ic)st.set("ics",ic)}catch(e){}}
 function texteListe(){
-  const wk=ymd(monday(week)),agg=liste(week),mine=st.get("articles:"+wk,[]),nb=st.get("pasbesoin:"+wk,{});
+  const wk=ymd(monday(week)),agg=liste(week),mine=[...habitudes(week).map(x=>x.n),...st.get("articles:"+wk,[])],nb=nbMap(week);
   const d0=monday(week);let t=`Courses Leclerc, semaine du ${d0.getDate()} ${MO[d0.getMonth()]}\n`;
   [F,B,R,S,E,P].forEach(ray=>{const its=[...agg.values()].filter(o=>o.ray===ray&&!nb[o.k+"|"+o.u]);if(!its.length)return;t+=`\n${ray}\n`+its.map(o=>`- ${o.k}${o.q?" : "+fmtQ(o):""}`).join("\n")+"\n"});
   if(mine.length)t+=`\nVos articles\n`+mine.map(n=>"- "+n).join("\n")+"\n";
@@ -588,8 +600,10 @@ function show(v){
 }
 function setPlan(id){const d=STRIP[sel],k=dkey(d),p=plan(),u=st.get("decal",{});if(u[k]){delete u[k];st.set("decal",u)}if(id==null||id===baseDinner(d))delete p[k];else p[k]=id;st.set("plan",p);closeRec();render();renderRecettes()}
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("[data-d],[data-r],[data-v],[data-act],[data-pick],[data-decal],[data-reste],[data-del],[data-note],[data-w],[data-drv],[data-nb]");if(!t)return;
-  if(t.dataset.nb!=null){const k="pasbesoin:"+ymd(monday(week)),o=st.get(k,{});if(o[t.dataset.nb])delete o[t.dataset.nb];else o[t.dataset.nb]=Date.now();st.set(k,o);renderCourses();return}
+  const t=e.target.closest("[data-d],[data-r],[data-v],[data-act],[data-pick],[data-decal],[data-reste],[data-del],[data-note],[data-w],[data-drv],[data-nb],[data-hab]");if(!t)return;
+  if(t.dataset.nb!=null){const key=t.dataset.nb,k="pasbesoin:"+ymd(monday(week)),o=st.get(k,{}),pl=st.get("placard",{}),on=!nbMap(week)[key],ray=(liste(week).get(key)||{}).ray;
+    o[key]=on?Date.now():0;if(PLACARD.includes(ray)){if(on)pl[key]=+monday(week);else delete pl[key];st.set("placard",pl)}st.set(k,o);renderCourses();return}
+  if(t.dataset.hab!=null){st.set("habitudes",st.get("habitudes",[]).filter(x=>x.n!==t.dataset.hab));renderCourses();return}
   if(t.dataset.drv!=null){const k="drive:"+ymd(monday(week)),o=st.get(k,{});if(o[t.dataset.drv])delete o[t.dataset.drv];else o[t.dataset.drv]=Date.now();st.set(k,o);renderCourses();return}
   if(t.dataset.d!=null){sel=+t.dataset.d;render()}
   else if(t.dataset.r)openRec(t.dataset.r);
@@ -625,7 +639,7 @@ document.addEventListener("submit",e=>{
   e.preventDefault();
   const wk=ymd(monday(week));
   if(e.target.id==="form-rec")saveForm(e.target);
-  if(e.target.id==="form-art"){const n=$("art-n").value.trim();if(!n)return;const a=st.get("articles:"+wk,[]);if(!a.includes(n))a.push(n);st.set("articles:"+wk,a);renderCourses();$("art-n").focus()}
+  if(e.target.id==="form-art"){const n=$("art-n").value.trim();if(!n)return;const f=+$("art-f").value;if(f){const hs=st.get("habitudes",[]).filter(x=>x.n!==n);hs.push({n,f,s:wk});st.set("habitudes",hs);renderCourses();$("art-n").focus();return}const a=st.get("articles:"+wk,[]);if(!a.includes(n))a.push(n);st.set("articles:"+wk,a);renderCourses();$("art-n").focus()}
   if(e.target.id==="form-reste"){const n=$("reste-n").value.trim();if(!n)return;const r=st.get("restes",[]);if(!r.includes(n))r.push(n);st.set("restes",r);renderCourses()}
   if(e.target.id==="form-ticket"){const v=parseFloat(String($("ticket").value).replace(",","."));const tk=st.get("tickets",{});if(isNaN(v))delete tk[wk];else tk[wk]=Math.round(v*100)/100;st.set("tickets",tk);renderCourses()}
 });
