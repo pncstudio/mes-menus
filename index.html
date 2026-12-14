@@ -121,6 +121,7 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
 .it label{flex:1;cursor:pointer}
 .it.ok label{text-decoration:line-through;color:var(--mute)}
 .drv{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:4px 10px;min-height:32px;font:inherit;font-size:12px;flex:none;white-space:nowrap}
+a.drv{text-decoration:none;color:var(--acc2);display:inline-flex;align-items:center}
 .drv.on{background:var(--bleu);border-color:var(--acc);color:var(--acc2);font-weight:600}
 .it.nb label,.it.nb em{text-decoration:line-through;color:var(--mute)}
 .pret{background:var(--bleu);border-radius:14px;padding:12px 14px;margin:0 0 10px}
@@ -382,6 +383,17 @@ function renderJour(){
 }
 function render(){majCalendrier();const c=STRIP[sel];buildStrip();sel=Math.max(0,STRIP.findIndex(d=>+d===+c));if(sel<0)sel=0;renderDays();renderJour()}
 function sheet(html){$("pan").innerHTML=html;$("sheet").classList.add("open");$("pan").scrollTop=0;$("x").focus()}
+const LMAG="https://fd14-courses.leclercdrive.fr/magasin-025301-025301-Change-Laval/";
+// page exacte du produit retenu si on la connaît, sinon une recherche Leclerc
+const lienLeclerc=x=>x.p&&x.p.u?LMAG+x.p.u:LMAG+"recherche.aspx?TexteRecherche="+encodeURIComponent(x.p&&x.p.q||x.n.replace(/\s*\(.*?\)/g,""));
+function aCommander(w){const wk=ymd(monday(w)),nb=nbMap(w),pr=produits(),its=[];
+  habitudes(w).forEach(x=>its.push({key:"h|"+x.n,n:x.n}));st.get("articles:"+wk,[]).forEach(n=>its.push({key:"a|"+n,n}));
+  [F,B,R,S,E,P].forEach(ray=>[...liste(w).values()].filter(o=>o.ray===ray&&!nb[o.k+"|"+o.u]).forEach(o=>its.push({key:o.k+"|"+o.u,n:o.k,q:fmtQ(o),p:pr[o.k]})));return its}
+function openDrive(){const wk=ymd(monday(week)),drv=st.get("drive:"+wk,{}),its=aCommander(week),rest=its.filter(x=>!drv[x.key]),dt=st.get("drivetot:"+wk,null);
+  sheet(`<h2>Remplir le drive</h2><p class="small">${its.length-rest.length} sur ${its.length} dans le panier. Touche « Chercher » : Leclerc s'ouvre sur le produit, ajoute-le avec +, reviens ici et touche « Ajouté ».</p>`+
+  rest.map(x=>`<div class="it"><label>${esc(x.n)}${x.q?` · ${esc(x.q)}`:""}${x.p?`<br><span class="small">${esc(x.p.n)} · ${(+x.p.p).toFixed(2).replace(".",",")} €</span>`:""}</label><a class="drv" href="${lienLeclerc(x)}" target="_blank" rel="noopener">Chercher</a><button class="drv on" data-ajoute="${esc(x.key)}">Ajouté</button></div>`).join("")+
+  (rest.length?"":`<p><b>Tout est dans le panier.</b></p>`)+
+  `<form id="form-drivetot" class="add"><label for="drivetot" class="small">Total du panier Leclerc (pour le budget)</label><div class="addrow"><input id="drivetot" inputmode="decimal" autocomplete="off" placeholder="Ex. 52,40" value="${dt!=null?esc(String(dt).replace(".",",")):""}"><button class="btn pri" type="submit">Enregistrer</button></div></form><p class="small">Il te reste à choisir le créneau et à payer sur Leclerc.</p>`)}
 function closeRec(){$("sheet").classList.remove("open")}
 function openRec(id){
   const r=RC(id),mine=!!recs()[id];
@@ -513,7 +525,7 @@ function renderCourses(){
   $("courses").innerHTML=h;
   const hh=pret?new Date(pret).toLocaleString("fr-FR",{weekday:"long",hour:"2-digit",minute:"2-digit"}):"";
   $("pret").innerHTML=(pret?`<b>Liste prête pour le drive</b> (${esc(hh)})<br><span class="small">Demande à Claude « remplis le drive ». ${nd} article${nd>1?"s":""} sur ${nt} déjà dans le panier.</span><div class="btns"><button class="lnk" data-act="pret">Annuler, la liste n'est pas finie</button></div>`
-    :`<span class="small">${nd?`${nd} article${nd>1?"s":""} sur ${nt} déjà dans le drive. `:""}Quand la liste est complète, prévenez-vous :</span><div class="btns" style="margin-top:8px"><button class="btn pri" data-act="pret">Liste prête pour le drive</button></div>`);
+    :`<span class="small">${nd?`${nd} article${nd>1?"s":""} sur ${nt} déjà dans le drive. `:""}Quand la liste est complète, prévenez-vous :</span><div class="btns" style="margin-top:8px"><button class="btn pri" data-act="pret">Liste prête pour le drive</button></div>`)+`<div class="btns" style="margin-top:8px"><button class="btn" data-act="drive">Remplir le drive moi-même</button></div>`;
 }
 function openBilan(){
   const tk=st.get("tickets",{}),fa=st.get("faits",{}),p=plan(),mois={};
@@ -600,7 +612,8 @@ function show(v){
 }
 function setPlan(id){const d=STRIP[sel],k=dkey(d),p=plan(),u=st.get("decal",{});if(u[k]){delete u[k];st.set("decal",u)}if(id==null||id===baseDinner(d))delete p[k];else p[k]=id;st.set("plan",p);closeRec();render();renderRecettes()}
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("[data-d],[data-r],[data-v],[data-act],[data-pick],[data-decal],[data-reste],[data-del],[data-note],[data-w],[data-drv],[data-nb],[data-hab]");if(!t)return;
+  const t=e.target.closest("[data-d],[data-r],[data-v],[data-act],[data-pick],[data-decal],[data-reste],[data-del],[data-note],[data-w],[data-drv],[data-nb],[data-hab],[data-ajoute]");if(!t)return;
+  if(t.dataset.ajoute!=null){const k="drive:"+ymd(monday(week)),o=st.get(k,{});o[t.dataset.ajoute]=Date.now();st.set(k,o);renderCourses();openDrive();return}
   if(t.dataset.nb!=null){const key=t.dataset.nb,k="pasbesoin:"+ymd(monday(week)),o=st.get(k,{}),pl=st.get("placard",{}),on=!nbMap(week)[key],ray=(liste(week).get(key)||{}).ray;
     o[key]=on?Date.now():0;if(PLACARD.includes(ray)){if(on)pl[key]=+monday(week);else delete pl[key];st.set("placard",pl)}st.set(k,o);renderCourses();return}
   if(t.dataset.hab!=null){st.set("habitudes",st.get("habitudes",[]).filter(x=>x.n!==t.dataset.hab));renderCourses();return}
@@ -620,6 +633,7 @@ document.addEventListener("click",async e=>{
     else if(a==="bilan")openBilan();
     else if(a==="coll-add"){const i=+t.dataset.i,k="articles:"+ymd(monday(W_START)),l=st.get(k,[]);COLL[i].a.forEach(x=>{if(!l.includes(x))l.push(x)});st.set(k,l);$("coll-"+i).textContent="Ajouté aux courses de la semaine qui vient";renderCourses()}
     else if(a==="annuler-dehors")annulerDehors();
+    else if(a==="drive")openDrive();
     else if(a==="pret"){const k="pret:"+ymd(monday(week));st.set(k,st.get(k,0)?0:Date.now());renderCourses()}
     else if(a==="fait"||a==="run"){const n=a==="fait"?"faits":"run",o=st.get(n,{}),k=dkey(STRIP[sel]);if(o[k])delete o[k];else o[k]=true;st.set(n,o);render()}
     else if(a==="reset")setPlan(null);
@@ -641,6 +655,7 @@ document.addEventListener("submit",e=>{
   if(e.target.id==="form-rec")saveForm(e.target);
   if(e.target.id==="form-art"){const n=$("art-n").value.trim();if(!n)return;const f=+$("art-f").value;if(f){const hs=st.get("habitudes",[]).filter(x=>x.n!==n);hs.push({n,f,s:wk});st.set("habitudes",hs);renderCourses();$("art-n").focus();return}const a=st.get("articles:"+wk,[]);if(!a.includes(n))a.push(n);st.set("articles:"+wk,a);renderCourses();$("art-n").focus()}
   if(e.target.id==="form-reste"){const n=$("reste-n").value.trim();if(!n)return;const r=st.get("restes",[]);if(!r.includes(n))r.push(n);st.set("restes",r);renderCourses()}
+  if(e.target.id==="form-drivetot"){const v=parseFloat(String($("drivetot").value).replace(",","."));if(isNaN(v))st.set("drivetot:"+wk,null);else st.set("drivetot:"+wk,Math.round(v*100)/100);renderCourses();closeRec()}
   if(e.target.id==="form-ticket"){const v=parseFloat(String($("ticket").value).replace(",","."));const tk=st.get("tickets",{});if(isNaN(v))delete tk[wk];else tk[wk]=Math.round(v*100)/100;st.set("tickets",tk);renderCourses()}
 });
 // ticket en photo : lecture sur le téléphone (Tesseract, gratuit), le montant est à vérifier avant d'enregistrer
