@@ -76,7 +76,8 @@ ol.st li::marker{color:var(--acc2);font-weight:600}
 .box{background:var(--card2);border-radius:16px;padding:14px 16px;margin-top:6px}
 .tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 14px}
 .bar{height:10px;border-radius:99px;background:var(--card2);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
-.tot b{font-size:32px;color:var(--acc2);white-space:nowrap}
+.tot span{flex:1;min-width:0}
+.tot b{font-size:clamp(24px,7.5vw,32px);color:var(--acc2);white-space:nowrap;flex:none}
 .ray{font-size:14px;color:var(--acc2);font-weight:500;margin:18px 0 4px}
 .it{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-height:48px;cursor:pointer}
 .it input{width:22px;height:22px;accent-color:var(--acc);flex:none}
@@ -137,7 +138,7 @@ a.drv{text-decoration:none;color:var(--acc2);display:inline-flex;align-items:cen
 .bar s{display:block;height:100%;background:var(--bleu)}
 .day.lundi{margin-left:10px}
 .wsel{margin:0 0 14px}
-.wsel button{flex:1}
+.wsel button{flex:1 1 auto;min-width:0;padding:8px 6px;font-size:clamp(13px,4vw,16px);overflow:hidden;text-overflow:ellipsis}
 .hid{display:none}
 .small{font-size:14px;color:var(--mute)}
 @media(prefers-reduced-motion:no-preference){.sheet.open .pan{animation:up .25s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
@@ -503,7 +504,7 @@ function renderCourses(){
     return`<div class="it${ok?" ok":""}${no?" nb":""}"><input type="checkbox" id="c-${esc(key)}" data-c="${esc(key)}"${ok?" checked":""}><label for="c-${esc(key)}">${esc(label)}${pp&&!no?`<br><span class="small">Leclerc : ${esc(pp.n)} · ${(+pp.p).toFixed(2).replace(".",",")} €</span>`:""}</label><em>${esc(qty)}</em>${pb}${no?"":`<button class="drv${dv?" on":""}" data-drv="${esc(key)}" aria-pressed="${dv}" aria-label="${esc(label)} déjà dans le drive">${dv?"Dans le drive":"Drive"}</button>`}${del!=null?`<button class="del" ${del} aria-label="Retirer ${esc(label)}">×</button>`:""}</div>`};
   const ms=moisResume(),tot=Math.round(ms.spent)+Math.round(ms.est);
   const d0=monday(week),d4=addD(d0,4);
-  let h=`<div class="card"><div class="tot"><span>${dtot!=null?"Panier drive (prix réels)":"Courses estimées"}<br><span class="small">du lundi ${d0.getDate()} au vendredi ${d4.getDate()} ${MO[d4.getMonth()]}, prix Leclerc estimés</span></span><b>${dtot!=null?(+dtot).toFixed(2).replace(".",",")+" €":fmtE(cost)}</b></div><div class="small">${wdays(week).length} dîners pour vous deux, gamelles du lendemain midi comprises. ${dtot!=null?"Montant du panier Leclerc rempli par Claude, articles ajoutés compris.":`Vos articles ajoutés ne sont pas comptés.${eco?` ${fmtE(eco)} déjà retirés pour ce que vous avez à la maison.`:""}`}</div>
+  let h=`<div class="card"><div class="tot"><span>${dtot!=null?"Panier drive (prix réels)":"Courses estimées"}<br><span class="small">du lundi ${d0.getDate()} au vendredi ${d4.getDate()} ${MO[d4.getMonth()]}${dtot!=null?"":", prix Leclerc estimés"}</span></span><b>${dtot!=null?(+dtot).toFixed(2).replace(".",",")+" €":fmtE(cost)}</b></div><div class="small">${wdays(week).length} dîners pour vous deux, gamelles du lendemain midi comprises. ${dtot!=null?"Montant réel du panier Leclerc, articles ajoutés compris.":`Vos articles ajoutés ne sont pas comptés.${eco?` ${fmtE(eco)} déjà retirés pour ce que vous avez à la maison.`:""}`}</div>
   <form id="form-ticket" class="add"><label for="ticket" class="small">Montant du ticket Leclerc de cette semaine</label><div class="addrow"><input id="ticket" inputmode="decimal" autocomplete="off" placeholder="Ex. 41,80" value="${tk[wk]!=null?esc(tk[wk]):""}"><button class="btn pri" type="submit">Enregistrer</button></div><label class="btn photo" for="ticket-photo">Lire le ticket en photo</label><input type="file" id="ticket-photo" accept="image/*" class="hid"><span class="small" id="ticket-msg" aria-live="polite"></span></form>
   <div class="mois"><div class="small"><b>En ${ms.mois} :</b> ${fmtE(ms.spent)} dépensés${ms.est?`, environ ${fmtE(ms.est)} encore prévus`:""} sur ${BUDGET_MOIS} €.</div><div class="bar"><i style="width:${Math.min(100,ms.spent/BUDGET_MOIS*100).toFixed(1)}%"></i><s style="width:${Math.min(100-Math.min(100,ms.spent/BUDGET_MOIS*100),ms.est/BUDGET_MOIS*100).toFixed(1)}%"></s></div><div class="small">${tot<=BUDGET_MOIS?`Fin de mois estimée : ${fmtE(tot)}, il resterait environ ${fmtE(BUDGET_MOIS-tot)} pour les petits-déj, goûters et week-ends.`:`Fin de mois estimée : ${fmtE(tot)}, soit ${fmtE(tot-BUDGET_MOIS)} au-dessus. Change un plat cher pour un moins cher.`}</div></div></div>`;
   const rs=st.get("restes",[]),ex=extra(),nk=Object.keys(tk).length,pd=prepDimanche(week);
