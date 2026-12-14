@@ -74,9 +74,9 @@ ol.st{padding-left:22px;margin:6px 0 16px}
 ol.st li{margin-bottom:10px}
 ol.st li::marker{color:var(--acc2);font-weight:600}
 .box{background:var(--card2);border-radius:16px;padding:14px 16px;margin-top:6px}
-.tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 14px}
+.tot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin:0 0 14px}
 .bar{height:10px;border-radius:99px;background:var(--card2);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
-.tot span{flex:1;min-width:0}
+.tot span{flex:1 1 160px;min-width:0}
 .tot b{font-size:clamp(24px,7.5vw,32px);color:var(--acc2);white-space:nowrap;flex:none}
 .ray{font-size:14px;color:var(--acc2);font-weight:500;margin:18px 0 4px}
 .it{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-height:48px;cursor:pointer}
@@ -210,6 +210,7 @@ a.drv{text-decoration:none;color:var(--acc2);display:inline-flex;align-items:cen
         <li>Appareils : airfryer Ninja à 2 tiroirs (un tiroir pour la part viande, l'autre pour la part végé ou les légumes, avec Sync pour finir ensemble), four, plaques de cuisson et micro-ondes.</li>
       </ul>
     </div>
+    <p class="small" style="text-align:center;margin-top:24px">Version 21</p>
   </section>
 </div>
 
@@ -676,7 +677,9 @@ $("x").onclick=closeRec;$("sheet").addEventListener("click",e=>{if(e.target.id==
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeRec();if($("sheet").classList.contains("open")||$("v-menus").classList.contains("hid")||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==="ArrowLeft"&&sel>0){sel--;render()}if(e.key==="ArrowRight"&&sel<N-1){sel++;render()}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull()});
 initReglages();renderRecettes();renderCollations();render();pull();
-if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+if("serviceWorker" in navigator&&location.protocol==="https:"){const avant=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
+  // nouvelle version installée : on recharge une fois pour l'afficher tout de suite
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(avant&&!window.__recharge){window.__recharge=1;location.reload()}})}
 }
 </script>
 </body>
