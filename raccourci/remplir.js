@@ -10,8 +10,10 @@
     const mag = location.pathname.match(/magasin-(\d+)-(\d+)/);
     // sur iPhone, Leclerc envoie vers le site mobile (m-courses) : le panier, lui, est sur fd14-courses
     if (location.hostname !== "fd14-courses.leclercdrive.fr" || !mag) {
-      location.href = "https://fd14-courses.leclercdrive.fr/magasin-025301-025301-Change-Laval/mobile-detail-panier.aspx?sProvenance=SM";
-      fin("J'ouvre la page du panier Leclerc. Quand elle est affichée, relance « Remplir mon drive » (Partager)."); return;
+      // une adresse tapée directement renvoie l'iPhone à l'accueil mobile : on passe par l'icône du panier, comme au doigt
+      const icone = document.querySelector("[class*=header-panier], .header-panier, #header-panier, [class*=montant-panier]");
+      if (icone) icone.click(); else location.href = "https://fd14-courses.leclercdrive.fr/magasin-025301-025301-Change-Laval/mobile-detail-panier.aspx?sProvenance=SM";
+      fin("Étape 1 sur 2 : j'ouvre le détail du panier Leclerc. Quand la page « Détail panier » est affichée, relance Partager → « Remplir mon drive »."); return;
     }
     const S = "https://mes-menus-sync.billowing-math-c8b4.workers.dev/f/" + m[1];
     const f = await (await fetch(S)).json();
