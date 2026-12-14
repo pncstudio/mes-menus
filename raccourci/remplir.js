@@ -3,9 +3,16 @@
 (async () => {
   const fin = t => (typeof completion === "function" ? completion(t) : console.log(t));
   try {
-    const m = location.hash.match(/meals=([A-Za-z0-9]{24,64})/);
+    // le code du foyer est glissé ici par Meals of the week au moment de « Copier le script » (jamais dans le fichier public)
+    const CLE = "__CLE_FOYER__";
+    const m = /^[A-Za-z0-9]{24,64}$/.test(CLE) ? [0, CLE] : location.hash.match(/meals=([A-Za-z0-9]{24,64})/);
+    if (!m) { fin("Code du foyer manquant : recopie le script depuis Meals of the week (Réglages, « Copier le script ») dans le raccourci."); return; }
     const mag = location.pathname.match(/magasin-(\d+)-(\d+)/);
-    if (!m || !mag) { fin("Ouvre le drive depuis Meals of the week (onglet Courses, « Remplir le drive », puis « Tout envoyer au panier Leclerc »), puis relance le raccourci."); return; }
+    // sur iPhone, Leclerc envoie vers le site mobile (m-courses) : le panier, lui, est sur fd14-courses
+    if (location.hostname !== "fd14-courses.leclercdrive.fr" || !mag) {
+      location.href = "https://fd14-courses.leclercdrive.fr/magasin-025301-025301-Change-Laval/mobile-detail-panier.aspx?sProvenance=SM";
+      fin("J'ouvre la page du panier Leclerc. Quand elle est affichée, relance « Remplir mon drive » (Partager)."); return;
+    }
     const S = "https://mes-menus-sync.billowing-math-c8b4.workers.dev/f/" + m[1];
     const f = await (await fetch(S)).json();
     const e = f.data && f.data.envoi;
@@ -18,7 +25,8 @@
       try { await fetch(`/magasin-${mag[1]}-${mag[2]}/panier.aspx?op=1`, { method: "POST", credentials: "include", headers: H, body: "d=" + encodeURIComponent(JSON.stringify(d)) }); } catch (x) {}
     }
     // contrôle sur le panier lui-même : quantités et total réels
-    const p = await (await fetch(`/magasin-${mag[2]}/paniers?m=C`, { credentials: "include" })).json();
+    let p; try { p = await (await fetch(`/magasin-${mag[2]}/paniers?m=C`, { credentials: "include" })).json(); }
+    catch (x) { fin("Leclerc ne répond pas : vérifie dans Safari que tu es connecté à ton compte Leclerc Drive, puis relance."); return; }
     const qte = {}; (p.elements || []).forEach(x => { qte[x.idProduit] = x.quantite; });
     const ok = e.items.filter(i => qte[i.id] === i.q), ko = e.items.filter(i => qte[i.id] !== i.q).map(i => i.n);
     const mine = new Set(e.items.map(i => i.id)), autres = (p.elements || []).filter(x => !mine.has(x.idProduit)).length;
