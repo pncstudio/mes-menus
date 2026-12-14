@@ -210,7 +210,7 @@ a.drv{text-decoration:none;color:var(--acc2);display:inline-flex;align-items:cen
         <li>Appareils : airfryer Ninja à 2 tiroirs (un tiroir pour la part viande, l'autre pour la part végé ou les légumes, avec Sync pour finir ensemble), four, plaques de cuisson et micro-ondes.</li>
       </ul>
     </div>
-    <p class="small" style="text-align:center;margin-top:24px">Version 21</p>
+    <p class="small" style="text-align:center;margin-top:24px">Version 22</p>
   </section>
 </div>
 
@@ -390,9 +390,17 @@ const LMAG="https://fd14-courses.leclercdrive.fr/magasin-025301-025301-Change-La
 const lienLeclerc=x=>x.p&&x.p.u?LMAG+x.p.u:LMAG+"recherche.aspx?TexteRecherche="+encodeURIComponent(x.p&&x.p.q||x.n.replace(/\s*\(.*?\)/g,""));
 function aCommander(w){const wk=ymd(monday(w)),nb=nbMap(w),pr=produits(),its=[];
   habitudes(w).forEach(x=>its.push({key:"h|"+x.n,n:x.n}));st.get("articles:"+wk,[]).forEach(n=>its.push({key:"a|"+n,n}));
-  [F,B,R,S,E,P].forEach(ray=>[...liste(w).values()].filter(o=>o.ray===ray&&!nb[o.k+"|"+o.u]).forEach(o=>its.push({key:o.k+"|"+o.u,n:o.k,q:fmtQ(o),p:pr[o.k]})));return its}
+  [F,B,R,S,E,P].forEach(ray=>[...liste(w).values()].filter(o=>o.ray===ray&&!nb[o.k+"|"+o.u]).forEach(o=>its.push({key:o.k+"|"+o.u,n:o.k,q:fmtQ(o),qn:o.q,p:pr[o.k]})));its.forEach(x=>{if(!x.p)x.p=pr[x.n]});return its}
+// nombre de paquets : quantité de la liste ÷ taille du paquet Leclerc (t), 10 % de marge avant d'en prendre un de plus
+const paquets=x=>x.p&&x.p.t&&x.qn?Math.max(1,Math.ceil(x.qn/x.p.t-0.1)):1;
+const idLeclerc=x=>x.p&&x.p.u&&+(x.p.u.match(/fiche-produits-(\d+)/)||[])[1];
+function envoyerDrive(){const s=st.get("sync",null);if(!s){alert("Relie d'abord ce téléphone dans Réglages (synchronisation) : le raccourci lit la liste là-bas.");return}
+  const wk=ymd(monday(week)),its=aCommander(week),items=[],manque=[];
+  its.forEach(x=>{const id=idLeclerc(x);if(id)items.push({k:x.key,id,q:paquets(x),n:x.n});else manque.push(x.n)});
+  st.set("envoi",{wk,t:Date.now(),items,manque});push();
+  window.open(LMAG+"detail-panier.aspx#meals="+s.key,"_blank")}
 function openDrive(){const wk=ymd(monday(week)),drv=st.get("drive:"+wk,{}),its=aCommander(week),rest=its.filter(x=>!drv[x.key]),dt=st.get("drivetot:"+wk,null);
-  sheet(`<h2>Remplir le drive</h2><p class="small">${its.length-rest.length} sur ${its.length} dans le panier. Touche « Chercher » : Leclerc s'ouvre sur le produit, ajoute-le avec +, reviens ici et touche « Ajouté ».</p>`+
+  sheet(`<h2>Remplir le drive</h2><div class="pret"><b>Tout d'un coup</b><br><span class="small">Touche le bouton : Leclerc Drive s'ouvre dans Safari. Là, touche Partager puis « Remplir mon drive ». Ton panier se remplit en une minute, et tu le retrouves dans l'appli Leclerc.</span><div class="btns" style="margin-top:8px"><button class="btn pri" data-act="envoi">Tout envoyer au panier Leclerc</button></div><p class="small" style="margin:6px 0 0">Pas encore le raccourci ? <a href="raccourci/">L'installer</a></p></div><h3>Ou un par un</h3><p class="small">${its.length-rest.length} sur ${its.length} dans le panier. Touche « Chercher » : Leclerc s'ouvre sur le produit, ajoute-le avec +, reviens ici et touche « Ajouté ».</p>`+
   rest.map(x=>`<div class="it"><label>${esc(x.n)}${x.q?` · ${esc(x.q)}`:""}${x.p?`<br><span class="small">${esc(x.p.n)} · ${(+x.p.p).toFixed(2).replace(".",",")} €</span>`:""}</label><a class="drv" href="${lienLeclerc(x)}" target="_blank" rel="noopener">Chercher</a><button class="drv on" data-ajoute="${esc(x.key)}">Ajouté</button></div>`).join("")+
   (rest.length?"":`<p><b>Tout est dans le panier.</b></p>`)+
   `<form id="form-drivetot" class="add"><label for="drivetot" class="small">Total du panier Leclerc (pour le budget)</label><div class="addrow"><input id="drivetot" inputmode="decimal" autocomplete="off" placeholder="Ex. 52,40" value="${dt!=null?esc(String(dt).replace(".",",")):""}"><button class="btn pri" type="submit">Enregistrer</button></div></form><p class="small">Il te reste à choisir le créneau et à payer sur Leclerc.</p>`)}
@@ -636,6 +644,7 @@ document.addEventListener("click",async e=>{
     else if(a==="coll-add"){const i=+t.dataset.i,k="articles:"+ymd(monday(W_START)),l=st.get(k,[]);COLL[i].a.forEach(x=>{if(!l.includes(x))l.push(x)});st.set(k,l);$("coll-"+i).textContent="Ajouté aux courses de la semaine qui vient";renderCourses()}
     else if(a==="annuler-dehors")annulerDehors();
     else if(a==="drive")openDrive();
+    else if(a==="envoi")envoyerDrive();
     else if(a==="pret"){const k="pret:"+ymd(monday(week));st.set(k,st.get(k,0)?0:Date.now());renderCourses()}
     else if(a==="fait"||a==="run"){const n=a==="fait"?"faits":"run",o=st.get(n,{}),k=dkey(STRIP[sel]);if(o[k])delete o[k];else o[k]=true;st.set(n,o);render()}
     else if(a==="reset")setPlan(null);
