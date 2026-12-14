@@ -210,7 +210,19 @@ a.drv{text-decoration:none;color:var(--acc2);display:inline-flex;align-items:cen
         <li>Appareils : airfryer Ninja à 2 tiroirs (un tiroir pour la part viande, l'autre pour la part végé ou les légumes, avec Sync pour finir ensemble), four, plaques de cuisson et micro-ondes.</li>
       </ul>
     </div>
-    <p class="small" style="text-align:center;margin-top:24px">Version 22</p>
+    <div class="card">
+      <h3>Remplir le drive en un geste</h3>
+      <p class="small">À faire une seule fois sur chaque iPhone. Ensuite, dans Courses, « Tout envoyer au panier Leclerc » remplit le panier de l'appli Leclerc Drive.</p>
+      <div class="btns" style="margin:4px 0 6px"><button class="btn pri" data-act="copier-script">1. Copier le script</button><span class="small" id="script-msg" aria-live="polite"></span></div>
+      <ol class="small" start="2" style="padding-left:20px;margin:8px 0 0;line-height:1.5">
+        <li>Ouvre l'app <b>Raccourcis</b>, touche <b>+</b> en haut à droite, et appelle le raccourci <b>Remplir mon drive</b>.</li>
+        <li><b>Ajouter une action</b> → cherche <b>JavaScript</b> → <b>Exécuter JavaScript sur la page web</b>.</li>
+        <li>Dans le texte de l'action : tout sélectionner, effacer, puis appui long → <b>Coller</b>.</li>
+        <li>Ajoute l'action <b>Afficher le résultat</b> en dessous, puis touche <b>OK</b>.</li>
+        <li>Dans <b>Réglages</b> de l'iPhone → <b>Apps</b> → <b>Raccourcis</b> → <b>Avancé</b> : active <b>Autoriser l'exécution des scripts</b>.</li>
+      </ol>
+    </div>
+    <p class="small" style="text-align:center;margin-top:24px">Version 23</p>
   </section>
 </div>
 
@@ -404,6 +416,7 @@ function openDrive(){const wk=ymd(monday(week)),drv=st.get("drive:"+wk,{}),its=a
   rest.map(x=>`<div class="it"><label>${esc(x.n)}${x.q?` · ${esc(x.q)}`:""}${x.p?`<br><span class="small">${esc(x.p.n)} · ${(+x.p.p).toFixed(2).replace(".",",")} €</span>`:""}</label><a class="drv" href="${lienLeclerc(x)}" target="_blank" rel="noopener">Chercher</a><button class="drv on" data-ajoute="${esc(x.key)}">Ajouté</button></div>`).join("")+
   (rest.length?"":`<p><b>Tout est dans le panier.</b></p>`)+
   `<form id="form-drivetot" class="add"><label for="drivetot" class="small">Total du panier Leclerc (pour le budget)</label><div class="addrow"><input id="drivetot" inputmode="decimal" autocomplete="off" placeholder="Ex. 52,40" value="${dt!=null?esc(String(dt).replace(".",",")):""}"><button class="btn pri" type="submit">Enregistrer</button></div></form><p class="small">Il te reste à choisir le créneau et à payer sur Leclerc.</p>`)}
+let SCRIPT="";const chargerScript=()=>fetch("https://pncstudio.github.io/mes-menus/raccourci/remplir.js",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(t=>{SCRIPT=t}).catch(()=>{});
 function closeRec(){$("sheet").classList.remove("open")}
 function openRec(id){
   const r=RC(id),mine=!!recs()[id];
@@ -618,7 +631,7 @@ function refresh(){initReglages();renderRecettes();renderCollations();render();i
 function show(v){
   document.querySelectorAll(".app>section").forEach(s=>s.classList.toggle("hid",s.id!=="v-"+v));
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  if(v==="courses"){renderWeeks();renderCourses()}if(v==="menus")render();if(v==="recettes")renderRecettes();if(v==="collation")renderCollations();window.scrollTo(0,0);
+  if(v==="reglages"&&!SCRIPT)chargerScript();if(v==="courses"){renderWeeks();renderCourses()}if(v==="menus")render();if(v==="recettes")renderRecettes();if(v==="collation")renderCollations();window.scrollTo(0,0);
 }
 function setPlan(id){const d=STRIP[sel],k=dkey(d),p=plan(),u=st.get("decal",{});if(u[k]){delete u[k];st.set("decal",u)}if(id==null||id===baseDinner(d))delete p[k];else p[k]=id;st.set("plan",p);closeRec();render();renderRecettes()}
 document.addEventListener("click",async e=>{
@@ -645,6 +658,7 @@ document.addEventListener("click",async e=>{
     else if(a==="annuler-dehors")annulerDehors();
     else if(a==="drive")openDrive();
     else if(a==="envoi")envoyerDrive();
+    else if(a==="copier-script"){const m=$("script-msg");if(!SCRIPT){m.textContent="Patiente une seconde et réessaie (il faut du réseau).";chargerScript();return}navigator.clipboard.writeText(SCRIPT).then(()=>{m.textContent="Copié."},()=>{m.textContent="Copie impossible ici."})}
     else if(a==="pret"){const k="pret:"+ymd(monday(week));st.set(k,st.get(k,0)?0:Date.now());renderCourses()}
     else if(a==="fait"||a==="run"){const n=a==="fait"?"faits":"run",o=st.get(n,{}),k=dkey(STRIP[sel]);if(o[k])delete o[k];else o[k]=true;st.set(n,o);render()}
     else if(a==="reset")setPlan(null);
