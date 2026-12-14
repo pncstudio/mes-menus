@@ -24,7 +24,26 @@ ol{padding-left:22px;margin:6px 0}li{margin:6px 0}
 <h2 style="margin-top:0">1. Ajouter le raccourci</h2>
 <a class="btn" href="Remplir%20mon%20drive.shortcut">Ajouter « Remplir mon drive »</a>
 <p class="small">Ouvre ce lien sur l'iPhone, dans Safari. L'app Raccourcis s'ouvre : touche « Ajouter le raccourci ».</p>
+<p class="small">Si Safari le télécharge au lieu de l'ouvrir : app <b>Fichiers</b> → <b>Téléchargements</b> → touche « Remplir mon drive ».</p>
 </div>
+
+<div class="card">
+<h2 style="margin-top:0">Ça ne marche pas ? Le créer à la main (3 min)</h2>
+<ol>
+<li>Touche ce bouton : <br><button class="btn" id="copier" style="border:0;font:inherit;font-weight:600">Copier le script</button> <span class="small" id="msg" aria-live="polite"></span></li>
+<li>Ouvre l'app <b>Raccourcis</b> et touche <b>+</b> en haut à droite.</li>
+<li>Touche le nom en haut et appelle-le <b>Remplir mon drive</b>.</li>
+<li>Touche <b>Ajouter une action</b>, cherche <b>JavaScript</b> et choisis <b>Exécuter JavaScript sur la page web</b>.</li>
+<li>Touche dans le texte de l'action, sélectionne tout et efface, puis colle (appui long → Coller).</li>
+<li>Cherche une deuxième action : <b>Afficher le résultat</b>, et ajoute-la en dessous.</li>
+<li>Touche <b>OK</b>. Le raccourci apparaît tout seul dans Partager quand tu es sur une page Safari.</li>
+</ol>
+</div>
+<script>
+// script chargé d'avance : Safari n'autorise la copie que tout de suite après le toucher
+let js="";fetch("remplir.js",{cache:"no-cache"}).then(r=>r.text()).then(t=>{js=t});
+document.getElementById("copier").onclick=()=>{const m=document.getElementById("msg");if(!js){m.textContent="Patiente une seconde et réessaie.";return}navigator.clipboard.writeText(js).then(()=>{m.textContent="Copié."},()=>{m.textContent="Copie impossible : ouvre cette page dans Safari."})};
+</script>
 
 <div class="card">
 <h2 style="margin-top:0">2. Autoriser les scripts</h2>
