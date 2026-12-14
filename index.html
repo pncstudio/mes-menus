@@ -222,7 +222,7 @@ a.drv{text-decoration:none;color:var(--acc2);display:inline-flex;align-items:cen
         <li>Dans <b>Réglages</b> de l'iPhone → <b>Apps</b> → <b>Raccourcis</b> → <b>Avancé</b> : active <b>Autoriser l'exécution des scripts</b>.</li>
       </ol>
     </div>
-    <p class="small" style="text-align:center;margin-top:24px">Version 25</p>
+    <p class="small" style="text-align:center;margin-top:24px">Version 26</p>
   </section>
 </div>
 
@@ -484,7 +484,9 @@ const wdays=w=>[0,1,2,3,4,5,6].map(k=>addD(monday(w),k)).filter(d=>dinner(d)!=="
 const SEM=7*864e5,PLACARD=[E,P];
 // « Pas besoin » de la semaine ; sinon un article d'épicerie/placard marqué il y a moins de 4 semaines reste « Pas besoin »
 function nbMap(w){const wk=ymd(monday(w)),o=st.get("pasbesoin:"+wk,{}),pl=st.get("placard",{}),m={},t=+monday(w);
-  Object.keys(pl).forEach(k=>{if(t>=pl[k]&&t-pl[k]<4*SEM)m[k]=pl[k]});Object.keys(o).forEach(k=>{if(o[k])m[k]=o[k];else delete m[k]});return m}
+  Object.keys(pl).forEach(k=>{if(t>=pl[k]&&t-pl[k]<4*SEM)m[k]=pl[k]});JAMAIS.forEach(k=>{if(!(k in o))m[k]=1});Object.keys(o).forEach(k=>{if(o[k])m[k]=o[k];else delete m[k]});return m}
+// jamais besoin (demande du 14/12/2026) : « Pas besoin » d'office chaque semaine, « Remettre » reste possible
+const JAMAIS=["Œufs|"];
 const habitudes=w=>st.get("habitudes",[]).filter(h=>{const n=Math.round((+monday(w)-+new Date(h.s+"T00:00"))/SEM);return n>=0&&n%h.f===0});
 const produits=()=>st.get("produits",{});
 // shortcut: on retire le prix d'un paquet Leclerc retenu, pas la quantité exacte ; sans produit retenu, rien n'est retiré
